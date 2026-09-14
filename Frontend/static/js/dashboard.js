@@ -49,9 +49,9 @@ async function loadDashboard() {
                             `/apis/statistics/${api.api_id}`
                         ).then(res => res.json()),
 
-                        fetch(
-                            `/apis/check-history/${api.api_id}`
-                        ).then(res => res.json())
+                       fetch(
+    `/apis/check-history/${api.api_id}?limit=20`
+).then(res => res.json())
 
                     ]);
 

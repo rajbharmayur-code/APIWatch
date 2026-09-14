@@ -274,19 +274,45 @@ def get_check_history(api_id):
                 "message": "API not found"
             }), 404
 
-        query = """
-        SELECT
-            check_id,
-            api_id,
-            status,
-            status_code,
-            response_time,
-            error_message,
-            checked_at
-        FROM api_checks
-        WHERE api_id = %s
-        ORDER BY checked_at DESC
-        """
+        # Optional limit
+        limit = request.args.get("limit", type=int)
+
+        if limit is not None:
+
+            # Keep limit within a safe range
+            limit = max(1, min(limit, 100))
+
+            query = f"""
+            SELECT
+                check_id,
+                api_id,
+                status,
+                status_code,
+                response_time,
+                error_message,
+                checked_at
+            FROM api_checks
+            WHERE api_id = %s
+            ORDER BY checked_at DESC, check_id DESC
+            LIMIT {limit}
+            """
+
+        else:
+
+            # Full history when no limit is provided
+            query = """
+            SELECT
+                check_id,
+                api_id,
+                status,
+                status_code,
+                response_time,
+                error_message,
+                checked_at
+            FROM api_checks
+            WHERE api_id = %s
+            ORDER BY checked_at DESC, check_id DESC
+            """
 
         cursor.execute(query, (api_id,))
 
