@@ -72,14 +72,9 @@ app.register_blueprint(ai_routes, url_prefix="/ai")
 # =========================================================
 # HOME
 # =========================================================
-
 @app.route("/")
 def home():
-
-    return jsonify({
-        "message": "APIWatch Backend is running successfully!"
-    })
-
+    return redirect("/login")
 
 # =========================================================
 # PROTECTED DASHBOARD
