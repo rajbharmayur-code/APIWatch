@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Add API - APIWatch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                A
+            </div>
+
+            <div>
+                <h2>
+                    APIWatch
+                </h2>
+
+                <span>
+                    Monitoring Platform
+                </span>
+            </div>
+
+        </div>
+
+
+        <nav>
+
+            <a href="/dashboard">
+
+                <span class="nav-icon">▦</span>
+
+                <span>
+                    Dashboard
+                </span>
+
+            </a>
+
+
+            <a href="/dashboard/apis">
+
+                <span class="nav-icon">◉</span>
+
+                <span>
+                    APIs
+                </span>
+
+            </a>
+
+
+            <a href="/add-api" class="active">
+
+                <span class="nav-icon">＋</span>
+
+                <span>
+                    Add API
+                </span>
+
+            </a>
+
+
+            <a href="/dashboard/alerts">
+
+                <span class="nav-icon">♢</span>
+
+                <span>
+                    Alerts
+                </span>
+
+            </a>
+
+
+            <a href="/dashboard/history">
+
+                <span class="nav-icon">◷</span>
+
+                <span>
+                    History
+                </span>
+
+            </a>
+
+        </nav>
+
+
+        <div class="sidebar-user">
+
+            <div class="user-avatar">
+
+                <span id="userInitial">
+                    U
+                </span>
+
+            </div>
+
+
+            <div class="user-info">
+
+                <strong id="userName">
+                    Loading...
+                </strong>
+
+                <small id="userEmail">
+                    Loading...
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <div class="sidebar-footer">
+
+            <div class="monitoring-status">
+
+                <span class="online-dot"></span>
+
+                Monitoring system active
+
+            </div>
+
+
+            <button
+                type="button"
+                id="logoutButton"
+                class="logout-btn">
+
+                <span>↪</span>
+
+                Logout
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <main class="main-content">
+
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>
+                    Add a New API
+                </h1>
+
+                <p>
+                    Configure your API and start monitoring its health and performance.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             ADD API FORM
+             ================================================= -->
+
+        <section class="api-section">
+
+            <div class="section-header">
+
+                <h2>
+                    API Configuration
+                </h2>
+
+            </div>
+
+
+            <div class="api-form-card">
+
+                <form id="apiForm">
+
+
+                    <!-- API NAME -->
+
+                    <div class="form-group">
+
+                        <label for="api_name">
+                            API Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="api_name"
+                            name="api_name"
+                            placeholder="e.g. Payment Service API"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- URL -->
+
+                    <div class="form-group">
+
+                        <label for="url">
+                            API Endpoint URL
+                        </label>
+
+                        <input
+                            type="url"
+                            id="url"
+                            name="url"
+                            placeholder="https://api.example.com/v1/health"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- METHOD + STATUS -->
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+
+                            <label for="method">
+                                HTTP Method
+                            </label>
+
+                            <select
+                                id="method"
+                                name="method">
+
+                                <option value="GET">
+                                    GET
+                                </option>
+
+                                <option value="POST">
+                                    POST
+                                </option>
+
+                                <option value="PUT">
+                                    PUT
+                                </option>
+
+                                <option value="DELETE">
+                                    DELETE
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="expected_status">
+                                Expected Status Code
+                            </label>
+
+                            <input
+                                type="number"
+                                id="expected_status"
+                                name="expected_status"
+                                value="200"
+                                min="100"
+                                max="599"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- INTERVAL -->
+
+                    <div class="form-group">
+
+                        <label for="interval_seconds">
+                            Monitoring Interval (seconds)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="interval_seconds"
+                            name="interval_seconds"
+                            value="300"
+                            min="10"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- MONITORING STATUS -->
+
+                    <div class="form-group">
+
+                        <label for="is_active">
+                            Monitoring Status
+                        </label>
+
+                        <select
+                            id="is_active"
+                            name="is_active">
+
+                            <option value="1">
+                                Active — Start monitoring
+                            </option>
+
+                            <option value="0">
+                                Inactive — Don't monitor
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- MONITORING TIP -->
+
+                    <div class="monitor-tip">
+
+                        <strong>
+                            Monitoring Tip
+                        </strong>
+
+                        <span>
+                            We recommend starting with a 300-second interval for optimal monitoring performance.
+                        </span>
+
+                    </div>
+
+
+                    <!-- MESSAGE -->
+
+                    <div
+                        id="message"
+                        class="api-form-message">
+                    </div>
+
+
+                    <!-- ACTIONS -->
+
+                    <div class="api-form-actions">
+
+                        <button
+                            type="button"
+                            class="api-cancel-btn"
+                            onclick="resetForm()">
+
+                            Reset Form
+
+                        </button>
+
+
+                        <button
+                            type="submit"
+                            class="api-save-btn">
+
+                            🚀 Add API
+
+                        </button>
+
+                    </div>
+
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+    // =========================================================
+    // RESET FORM
+    // =========================================================
+
+    function resetForm() {
+
+        const form =
+            document.getElementById("apiForm");
+
+        const message =
+            document.getElementById("message");
+
+        form.reset();
+
+        document.getElementById(
+            "expected_status"
+        ).value = 200;
+
+        document.getElementById(
+            "interval_seconds"
+        ).value = 300;
+
+        message.className =
+            "api-form-message";
+
+        message.innerText =
+            "";
+
+        message.style.display =
+            "none";
+    }
+
+
+    // =========================================================
+    // ADD API
+    // =========================================================
+
+    document
+        .getElementById("apiForm")
+        .addEventListener(
+            "submit",
+            async function (event) {
+
+                event.preventDefault();
+
+                const message =
+                    document.getElementById("message");
+
+
+                const api_name =
+                    document.getElementById(
+                        "api_name"
+                    ).value.trim();
+
+
+                const url =
+                    document.getElementById(
+                        "url"
+                    ).value.trim();
+
+
+                const method =
+                    document.getElementById(
+                        "method"
+                    ).value;
+
+
+                const expected_status =
+                    document.getElementById(
+                        "expected_status"
+                    ).value;
+
+
+                const interval_seconds =
+                    document.getElementById(
+                        "interval_seconds"
+                    ).value;
+
+
+                const is_active =
+                    document.getElementById(
+                        "is_active"
+                    ).value;
+
+
+                message.className =
+                    "api-form-message";
+
+                message.style.display =
+                    "none";
+
+
+                try {
+
+                    const response =
+                        await fetch(
+                            "/apis/add",
+                            {
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body: JSON.stringify({
+
+                                    api_name:
+                                        api_name,
+
+                                    url:
+                                        url,
+
+                                    method:
+                                        method,
+
+                                    expected_status:
+                                        parseInt(
+                                            expected_status
+                                        ),
+
+                                    interval_seconds:
+                                        parseInt(
+                                            interval_seconds
+                                        ),
+
+                                    is_active:
+                                        parseInt(
+                                            is_active
+                                        )
+
+                                })
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+                    if (response.ok) {
+
+                        window.location.href =
+                            "/dashboard/apis";
+
+                    } else {
+
+                        message.className =
+                            "api-form-message error";
+
+                        message.innerText =
+                            "✕ " +
+                            (
+                                data.message ||
+                                "Failed to add API."
+                            );
+
+                        message.style.display =
+                            "block";
+                    }
+
+
+                } catch (error) {
+
+                    message.className =
+                        "api-form-message error";
+
+                    message.innerText =
+                        "✕ Unable to connect to APIWatch server.";
+
+                    message.style.display =
+                        "block";
+
+                    console.error(error);
+                }
+
+            }
+        );
+
+</script>
+
+
+<script src="{{ url_for('static', filename='js/logout.js') }}"></script>
+
+</body>
+
+</html>

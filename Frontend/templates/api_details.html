@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+```
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>API Details - APIWatch</title>
+
+<link rel="icon"
+      href="{{ url_for('static', filename='favicon.ico') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}">
+```
+
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+```
+<!-- =====================================================
+     SIDEBAR
+     ===================================================== -->
+
+<aside class="sidebar">
+
+
+    <div class="sidebar-brand">
+
+        <div class="brand-icon">
+            A
+        </div>
+
+        <div>
+
+            <h2>
+                APIWatch
+            </h2>
+
+            <span>
+                Monitoring Platform
+            </span>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- NAVIGATION -->
+
+    <nav class="sidebar-nav">
+
+
+        <a href="/dashboard">
+
+            <span>▣</span>
+
+            Dashboard
+
+        </a>
+
+
+        <a href="/dashboard/apis"
+           class="active">
+
+            <span>◈</span>
+
+            APIs
+
+        </a>
+
+
+        <a href="/dashboard/alerts">
+
+            <span>⚠</span>
+
+            Alerts
+
+        </a>
+
+
+        <a href="/dashboard/history">
+
+            <span>◷</span>
+
+            History
+
+        </a>
+
+
+    </nav>
+
+
+
+    <!-- SIDEBAR BOTTOM -->
+
+    <div class="sidebar-bottom">
+
+
+        <button
+            type="button"
+            onclick="logoutUser()"
+            class="sidebar-logout">
+
+            <span>↪</span>
+
+            Logout
+
+        </button>
+
+
+    </div>
+
+
+</aside>
+
+
+
+<!-- =====================================================
+     MAIN CONTENT
+     ===================================================== -->
+
+<main class="main-content">
+
+
+    <!-- =================================================
+         TOP BAR
+         ================================================= -->
+
+    <header class="topbar">
+
+
+        <div>
+
+            <h1>
+                API Details
+            </h1>
+
+            <p>
+                View monitoring and performance information
+            </p>
+
+        </div>
+
+
+    </header>
+
+
+
+    <!-- =================================================
+         BACK BUTTON
+         ================================================= -->
+
+    <div class="details-navigation">
+
+        <button
+            type="button"
+            class="api-back-btn"
+            onclick="goBackToAPIs()">
+
+            ← Back to APIs
+
+        </button>
+
+    </div>
+
+
+
+    <!-- =================================================
+         API HEADER
+         ================================================= -->
+
+    <section class="details-section">
+
+
+        <div class="details-header">
+
+
+            <div class="api-title-area">
+
+
+                <h2 id="apiName">
+                    Loading API...
+                </h2>
+
+
+                <p id="apiUrl">
+                    Loading...
+                </p>
+
+
+            </div>
+
+
+
+            <div
+                id="apiStatus"
+                class="status-badge">
+
+                Checking...
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- =================================================
+             ACTION BUTTONS
+             ================================================= -->
+
+        <div class="api-details-actions">
+
+
+            <button
+                type="button"
+                id="checkNowButton"
+                class="btn-primary"
+                onclick="checkAPI()">
+
+                ▶ Check Now
+
+            </button>
+
+
+            <button
+                type="button"
+                class="api-edit-btn"
+                onclick="editCurrentAPI()">
+
+                Edit
+
+            </button>
+
+
+            <button
+                type="button"
+                class="ai-analyze-btn"
+                onclick="analyzeWithAI()">
+
+                🤖 AI Analyze
+
+            </button>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =================================================
+         API CONFIGURATION
+         ================================================= -->
+
+    <section class="details-section">
+
+
+        <div class="section-header">
+
+            <h2>
+                API Configuration
+            </h2>
+
+        </div>
+
+
+        <div class="configuration-grid">
+
+
+            <div class="configuration-card">
+
+                <span>
+                    Method
+                </span>
+
+                <strong id="apiMethod">
+                    —
+                </strong>
+
+            </div>
+
+
+            <div class="configuration-card">
+
+                <span>
+                    Expected Status
+                </span>
+
+                <strong id="apiExpectedStatus">
+                    —
+                </strong>
+
+            </div>
+
+
+            <div class="configuration-card">
+
+                <span>
+                    Monitoring Interval
+                </span>
+
+                <strong id="apiInterval">
+                    —
+                </strong>
+
+            </div>
+
+
+            <div class="configuration-card">
+
+                <span>
+                    Monitoring
+                </span>
+
+                <strong id="apiMonitoringStatus">
+                    —
+                </strong>
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =================================================
+         STATISTICS
+         ================================================= -->
+
+    <section class="details-section">
+
+
+        <div class="section-header">
+
+            <h2>
+                Performance Statistics
+            </h2>
+
+        </div>
+
+
+        <div class="stats-grid">
+
+
+            <div class="stat-card">
+
+                <span>
+                    Total Checks
+                </span>
+
+                <strong id="totalChecks">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>
+                    Successful Checks
+                </span>
+
+                <strong id="successfulChecks">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>
+                    Failed Checks
+                </span>
+
+                <strong id="failedChecks">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>
+                    Uptime
+                </span>
+
+                <strong id="uptimePercentage">
+                    0%
+                </strong>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>
+                    Downtime
+                </span>
+
+                <strong id="downtimePercentage">
+                    0%
+                </strong>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>
+                    Average Response
+                </span>
+
+                <strong id="averageResponse">
+                    0 ms
+                </strong>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>
+                    Minimum Response
+                </span>
+
+                <strong id="minimumResponse">
+                    0 ms
+                </strong>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>
+                    Maximum Response
+                </span>
+
+                <strong id="maximumResponse">
+                    0 ms
+                </strong>
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =================================================
+         RECENT CHECK HISTORY
+         ================================================= -->
+
+    <section class="details-section">
+
+
+        <div class="section-header">
+
+            <h2>
+                Recent Checks
+            </h2>
+
+        </div>
+
+
+        <div class="table-container">
+
+
+            <table class="checks-table">
+
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Time
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Status Code
+                        </th>
+
+                        <th>
+                            Response Time
+                        </th>
+
+                        <th>
+                            Error
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="checkHistory">
+
+                    <tr>
+
+                        <td colspan="5">
+                            Loading check history...
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+
+            </table>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =================================================
+         AI ANALYSIS PANEL
+         ================================================= -->
+
+    <section
+        id="aiAnalysisSection"
+        class="details-section ai-analysis-section"
+        style="display: none;">
+
+
+        <div class="section-header">
+
+            <h2>
+                🤖 AI Analysis
+            </h2>
+
+        </div>
+
+
+        <div id="aiAnalysisContent"
+             class="ai-analysis-content">
+
+            AI analysis will appear here.
+
+        </div>
+
+
+    </section>
+
+
+</main>
+```
+
+</div>
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script src="{{ url_for('static', filename='js/api_details.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/logout.js') }}"></script>
+
+</body>
+
+</html>

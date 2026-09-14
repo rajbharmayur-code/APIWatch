@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Edit API - APIWatch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+
+
+<body>
+
+<div class="dashboard">
+
+
+    <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <h2>APIWatch</h2>
+
+            <span>API Monitoring</span>
+
+        </div>
+
+
+        <nav class="sidebar-nav">
+
+            <a href="/dashboard">
+                Dashboard
+            </a>
+
+            <a href="/dashboard/apis"
+               class="active">
+                APIs
+            </a>
+
+            <a href="/dashboard/alerts">
+                Alerts
+            </a>
+
+            <a href="/dashboard/history">
+                History
+            </a>
+
+        </nav>
+
+
+        <div class="sidebar-status">
+
+            <span class="status-dot"></span>
+
+            Monitoring system active
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <main class="main-content">
+
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>
+                    Edit API
+                </h1>
+
+                <p>
+                    Update your API monitoring settings
+                </p>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="btn-primary"
+                onclick="goBackToAPIs()"
+            >
+
+                ← Back to APIs
+
+            </button>
+
+        </div>
+
+
+
+        <!-- =================================================
+             EDIT FORM
+             ================================================= -->
+
+        <section class="api-section">
+
+            <div class="section-header">
+
+                <h2>
+                    API Details
+                </h2>
+
+            </div>
+
+
+            <div class="api-form-card">
+
+
+                <form id="editApiForm">
+
+
+                    <!-- API NAME -->
+
+                    <div class="form-group">
+
+                        <label for="api_name">
+                            API Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="api_name"
+                            name="api_name"
+                            placeholder="Enter API name"
+                            required
+                        >
+
+                    </div>
+
+
+
+                    <!-- URL -->
+
+                    <div class="form-group">
+
+                        <label for="url">
+                            API URL
+                        </label>
+
+                        <input
+                            type="url"
+                            id="url"
+                            name="url"
+                            placeholder="https://example.com/api"
+                            required
+                        >
+
+                    </div>
+
+
+
+                    <!-- METHOD -->
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+
+                            <label for="method">
+                                HTTP Method
+                            </label>
+
+                            <select
+                                id="method"
+                                name="method"
+                            >
+
+                                <option value="GET">
+                                    GET
+                                </option>
+
+                                <option value="POST">
+                                    POST
+                                </option>
+
+                                <option value="PUT">
+                                    PUT
+                                </option>
+
+                                <option value="PATCH">
+                                    PATCH
+                                </option>
+
+                                <option value="DELETE">
+                                    DELETE
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+
+                        <!-- EXPECTED STATUS -->
+
+                        <div class="form-group">
+
+                            <label for="expected_status">
+                                Expected Status
+                            </label>
+
+                            <input
+                                type="number"
+                                id="expected_status"
+                                name="expected_status"
+                                value="200"
+                                required
+                            >
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <!-- INTERVAL -->
+
+                    <div class="form-group">
+
+                        <label for="interval_seconds">
+                            Monitoring Interval (seconds)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="interval_seconds"
+                            name="interval_seconds"
+                            min="10"
+                            required
+                        >
+
+                    </div>
+
+
+
+                    <!-- MONITORING STATUS -->
+
+                    <div class="form-group">
+
+                        <label for="is_active">
+                            Monitoring Status
+                        </label>
+
+                        <select
+                            id="is_active"
+                            name="is_active"
+                        >
+
+                            <option value="1">
+                                Active
+                            </option>
+
+                            <option value="0">
+                                Inactive
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+
+                    <!-- MESSAGE -->
+
+                    <div
+                        id="formMessage"
+                        class="api-form-message"
+                    ></div>
+
+
+
+                    <!-- ACTIONS -->
+
+                    <div class="api-form-actions">
+
+
+                        <button
+                            type="button"
+                            class="api-cancel-btn"
+                            onclick="goBackToAPIs()"
+                        >
+
+                            Cancel
+
+                        </button>
+
+
+                        <button
+                            type="submit"
+                            class="api-save-btn"
+                        >
+
+                            Save Changes
+
+                        </button>
+
+
+                    </div>
+
+
+                </form>
+
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+
+// =========================================================
+// GO BACK TO API MANAGEMENT
+// =========================================================
+
+function goBackToAPIs() {
+    window.history.back();
+}
+
+// =========================================================
+// GET API ID FROM URL
+// =========================================================
+
+const pathParts =
+    window.location.pathname.split("/");
+
+const apiId =
+    pathParts[pathParts.length - 1];
+
+
+
+// =========================================================
+// LOAD API DATA
+// =========================================================
+
+function loadAPIData() {
+
+
+    const storedAPI =
+        localStorage.getItem("editAPI");
+
+
+    if (!storedAPI) {
+
+        document.getElementById("formMessage").textContent =
+            "API information could not be loaded.";
+
+        return;
+
+    }
+
+
+    const api =
+        JSON.parse(storedAPI);
+
+
+    // Fill form fields
+
+    document.getElementById("api_name").value =
+        api.api_name || "";
+
+
+    document.getElementById("url").value =
+        api.url || "";
+
+
+    document.getElementById("method").value =
+        api.method || "GET";
+
+
+    document.getElementById("expected_status").value =
+        api.expected_status || 200;
+
+
+    document.getElementById("interval_seconds").value =
+        api.interval_seconds || 300;
+
+
+    document.getElementById("is_active").value =
+        api.is_active ? "1" : "0";
+
+}
+
+
+
+// =========================================================
+// UPDATE API
+// =========================================================
+
+document
+    .getElementById("editApiForm")
+    .addEventListener("submit", async function(event) {
+
+
+        event.preventDefault();
+
+
+        const formMessage =
+            document.getElementById("formMessage");
+
+
+        const apiData = { 
+
+            api_name:
+                document.getElementById("api_name").value.trim(),
+
+            url:
+                document.getElementById("url").value.trim(),
+
+            method:
+                document.getElementById("method").value,
+
+            expected_status:
+                Number(
+                    document.getElementById("expected_status").value
+                ),
+
+            interval_seconds:
+                Number(
+                    document.getElementById("interval_seconds").value
+                ),
+
+            is_active:
+                Number(
+                    document.getElementById("is_active").value
+                )
+
+        };
+
+
+        try {
+
+
+            formMessage.textContent =
+                "Saving changes...";
+
+
+            const response =
+                await fetch(
+                    "/apis/update/" + apiId,
+                    {
+                        method: "PUT",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify(apiData)
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!data.success) {
+
+                formMessage.textContent =
+                    data.message || "Failed to update API.";
+
+                return;
+
+            }
+
+
+            // Remove old stored API data
+
+            localStorage.removeItem("editAPI");
+
+
+            formMessage.textContent =
+                "API updated successfully.";
+
+
+            // Return to API Management
+
+            setTimeout(function() {
+    window.history.back();
+}, 800);
+
+
+        }
+        catch (error) {
+
+
+            console.error(
+                "Update API error:",
+                error
+            );
+
+
+            formMessage.textContent =
+                "Unable to connect to the server.";
+
+        }
+
+    });
+
+
+
+// =========================================================
+// LOAD DATA WHEN PAGE OPENS
+// =========================================================
+
+loadAPIData();
+
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>History - APIWatch</title>
+
+    <link rel="icon"
+          href="{{ url_for('static', filename='favicon.ico') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+
+
+<body>
+
+
+<div class="dashboard">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                A
+            </div>
+
+            <div>
+
+                <h2>
+                    APIWatch
+                </h2>
+
+                <span>
+                    Monitoring Platform
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <nav>
+
+            <a href="/dashboard">
+
+                <span class="nav-icon">
+                    ▦
+                </span>
+
+                <span>
+                    Dashboard
+                </span>
+
+            </a>
+
+
+            <a href="/dashboard/apis">
+
+                <span class="nav-icon">
+                    ◉
+                </span>
+
+                <span>
+                    APIs
+                </span>
+
+            </a>
+
+
+            <a href="/add-api">
+
+                <span class="nav-icon">
+                    ＋
+                </span>
+
+                <span>
+                    Add API
+                </span>
+
+            </a>
+
+
+            <a href="/dashboard/alerts">
+
+                <span class="nav-icon">
+                    ♢
+                </span>
+
+                <span>
+                    Alerts
+                </span>
+
+            </a>
+
+
+            <a href="/dashboard/history"
+               class="active">
+
+                <span class="nav-icon">
+                    ◷
+                </span>
+
+                <span>
+                    History
+                </span>
+
+            </a>
+
+        </nav>
+
+
+
+        <!-- =================================================
+             USER INFORMATION
+        ================================================== -->
+
+        <div class="sidebar-user">
+
+            <div class="user-avatar">
+
+                <span id="userInitial">
+                    U
+                </span>
+
+            </div>
+
+
+            <div class="user-info">
+
+                <strong id="userName">
+                    Loading...
+                </strong>
+
+                <small id="userEmail">
+                    Loading...
+                </small>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             SIDEBAR FOOTER
+        ================================================== -->
+
+        <div class="sidebar-footer">
+
+            <div class="monitoring-status">
+
+                <span class="online-dot"></span>
+
+                Monitoring system active
+
+            </div>
+
+
+            <button
+                type="button"
+                id="logoutButton"
+                class="logout-btn">
+
+                <span>
+                    ↪
+                </span>
+
+                Logout
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ===================================================== -->
+
+    <main class="main-content">
+
+
+        <!-- =================================================
+             PAGE HEADER
+        ================================================== -->
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>
+                    Check History
+                </h1>
+
+                <p>
+                    Monitor the recent health checks of your APIs
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             HISTORY SECTION
+        ================================================== -->
+
+        <section class="dashboard-section">
+
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>
+                        API Monitoring History
+                    </h2>
+
+                    <p>
+                        View UP and DOWN monitoring results for each API
+                    </p>
+
+                </div>
+
+
+                <!-- API SELECTOR -->
+
+                <div class="history-api-selector">
+
+                    <label for="apiSelector">
+                        Select API
+                    </label>
+
+
+                    <select id="apiSelector">
+
+                        <option value="all">
+                            All APIs
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 HISTORY CONTAINER
+            ================================================== -->
+
+            <div
+                id="historyContainer"
+                class="history-container">
+
+                <div class="history-loading">
+
+                    Loading history...
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/logout.js') }}"></script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>APIWatch - Login</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="logo">⚡</div>
+
+        <h1>API<span>Watch</span></h1>
+
+        <p class="subtitle">
+            Monitor. Analyze. Protect your APIs.
+        </p>
+
+        <div class="status">
+            <span class="status-dot"></span>
+            API Monitoring Platform
+        </div>
+
+
+        <form id="loginForm">
+
+            <!-- Email -->
+            <div class="form-group">
+
+                <label>Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+            </div>
+
+
+            <!-- Password -->
+            <div class="form-group">
+
+                <label>Password</label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        id="passwordToggle"
+                        aria-label="Show password"
+                    >
+                        👁️
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <button type="submit">
+                Login →
+            </button>
+
+        </form>
+
+
+        <p id="message"></p>
+
+
+        <div class="login-link">
+
+            Don't have an account?
+
+            <a href="/register">
+                Create Account
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <script src="/static/js/login.js"></script>
+
+</body>
+
+</html>

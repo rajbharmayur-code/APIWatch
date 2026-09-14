@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>APIWatch Dashboard</title>
+
+    <link rel="icon"
+          type="image/x-icon"
+          href="{{ url_for('static', filename='favicon.ico') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">A</div>
+
+            <div>
+                <h2>APIWatch</h2>
+                <span>Monitoring Platform</span>
+            </div>
+
+        </div>
+
+
+        <nav>
+
+            <a href="#" class="active">
+                <span class="nav-icon">▦</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="/dashboard/apis">
+                <span class="nav-icon">◉</span>
+                <span>APIs</span>
+            </a>
+
+            <a href="/dashboard/alerts">
+                <span class="nav-icon">♢</span>
+                <span>Alerts</span>
+            </a>
+
+            <a href="/dashboard/history">
+                <span class="nav-icon">◷</span>
+                <span>History</span>
+            </a>
+
+        </nav>
+
+
+        <!-- ================= SIDEBAR USER ================= -->
+
+        <div class="sidebar-user">
+
+            <div class="user-avatar">
+                <span id="userInitial">U</span>
+            </div>
+
+            <div class="user-info">
+
+                <strong id="userName">
+                    Loading...
+                </strong>
+
+                <small id="userEmail">
+                    Loading...
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= SIDEBAR FOOTER ================= -->
+
+        <div class="sidebar-footer">
+
+            <div class="monitoring-status">
+
+                <span class="online-dot"></span>
+
+                Monitoring system active
+
+            </div>
+
+
+            <button
+                type="button"
+                id="logoutButton"
+                class="logout-btn">
+
+                <span>↪</span>
+
+                Logout
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-content">
+
+        <!-- TOP HEADER -->
+
+        <header class="topbar">
+
+            <div>
+
+                <span class="page-label">
+                    OVERVIEW
+                </span>
+
+                <h1>
+                    Dashboard
+                </h1>
+
+                <p>
+                    Monitor your APIs, performance and availability in real time.
+                </p>
+
+            </div>
+
+
+            <button
+                class="refresh-btn"
+                onclick="loadDashboard()">
+
+                ↻ &nbsp; Refresh
+
+            </button>
+
+        </header>
+
+
+        <!-- ================= STATISTICS ================= -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card total-card">
+
+                <div class="stat-top">
+
+                    <span>Total APIs</span>
+
+                    <div class="stat-icon">
+                        ◉
+                    </div>
+
+                </div>
+
+                <p id="totalApis">-</p>
+
+                <small>
+                    Monitored APIs
+                </small>
+
+            </div>
+
+
+            <div class="stat-card healthy-card">
+
+                <div class="stat-top">
+
+                    <span>Healthy APIs</span>
+
+                    <div class="stat-icon">
+                        ✓
+                    </div>
+
+                </div>
+
+                <p id="healthyApis">-</p>
+
+                <small>
+                    Currently operational
+                </small>
+
+            </div>
+
+
+            <div class="stat-card down-card">
+
+                <div class="stat-top">
+
+                    <span>Down APIs</span>
+
+                    <div class="stat-icon">
+                        !
+                    </div>
+
+                </div>
+
+                <p id="downApis">-</p>
+
+                <small>
+                    Currently unavailable
+                </small>
+
+            </div>
+
+
+            <div class="stat-card alert-card">
+
+                <div class="stat-top">
+
+                    <span>Active Alerts</span>
+
+                    <div class="stat-icon">
+                        ♢
+                    </div>
+
+                </div>
+
+                <p id="activeAlerts">-</p>
+
+                <small>
+                    Unresolved alerts
+                </small>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= OVERVIEW ================= -->
+
+        <section class="overview-grid">
+
+            <!-- SYSTEM HEALTH -->
+
+            <div class="overview-card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <span class="card-label">
+                            SYSTEM STATUS
+                        </span>
+
+                        <h2>
+                            Overall API Health
+                        </h2>
+
+                    </div>
+
+                    <span class="status-badge">
+                        ● Operational
+                    </span>
+
+                </div>
+
+
+                <div class="health-display">
+
+                    <div class="health-circle">
+
+                        <strong id="healthPercentage">
+                            100%
+                        </strong>
+
+                        <span>
+                            Health
+                        </span>
+
+                    </div>
+
+
+                    <div class="health-info">
+
+                        <div>
+
+                            <span class="legend-dot healthy-dot"></span>
+
+                            Healthy
+
+                            <strong id="healthHealthy">
+                                0
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span class="legend-dot down-dot"></span>
+
+                            Down
+
+                            <strong id="healthDown">
+                                0
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- MONITORING INFO -->
+
+            <div class="overview-card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <span class="card-label">
+                            MONITORING
+                        </span>
+
+                        <h2>
+                            System Activity
+                        </h2>
+
+                    </div>
+
+                    <span class="activity-icon">
+                        ⚡
+                    </span>
+
+                </div>
+
+
+                <div class="activity-list">
+
+                    <div class="activity-item">
+
+                        <span class="activity-dot"></span>
+
+                        <div>
+
+                            <strong>
+                                Automatic monitoring
+                            </strong>
+
+                            <small>
+                                APIs are checked automatically
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="activity-item">
+
+                        <span class="activity-dot"></span>
+
+                        <div>
+
+                            <strong>
+                                Performance tracking
+                            </strong>
+
+                            <small>
+                                Response time is being recorded
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="activity-item">
+
+                        <span class="activity-dot"></span>
+
+                        <div>
+
+                            <strong>
+                                Alert system
+                            </strong>
+
+                            <small>
+                                Failure detection is active
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= PERFORMANCE OVERVIEW ================= -->
+
+        <section class="performance-section">
+
+            <div class="performance-card">
+
+                <div class="performance-header">
+
+                    <div>
+
+                        <span class="card-label">
+                            ANALYTICS
+                        </span>
+
+                        <h2>
+                            Response Time Overview
+                        </h2>
+
+                        <p>
+                            Average response time of monitored APIs
+                        </p>
+
+                    </div>
+
+                    <div class="performance-icon">
+                        ↗
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="responseTimeChart"
+                    class="response-chart">
+
+                    <!-- Chart will be created by JavaScript -->
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= API PERFORMANCE ================= -->
+
+        <section class="api-section">
+
+            <div class="section-header">
+
+                <div>
+
+                    <span class="card-label">
+                        PERFORMANCE
+                    </span>
+
+                    <h2>
+                        API Performance
+                    </h2>
+
+                </div>
+
+
+                <div class="api-section-actions">
+
+                    <button
+    type="button"
+    id="addApiBtn"
+    class="add-api-btn"
+    onclick="window.location.href='/add-api'">
+    + Add API
+</button>
+                    <script>
+    document.getElementById("addApiBtn").addEventListener("click", function () {
+        window.location.href = "/add-api";
+    });
+</script>
+
+
+                    <span class="live-indicator">
+
+                        <span></span>
+
+                        Live
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="apiStatistics"
+                class="api-grid">
+
+                <!-- API cards will be loaded by JavaScript -->
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ================= API MANAGEMENT MODAL ================= -->
+
+<div
+    id="apiModal"
+    class="api-modal">
+
+    <div class="api-modal-content">
+
+        <div class="api-modal-header">
+
+            <div>
+
+                <span class="card-label">
+                    API MANAGEMENT
+                </span>
+
+                <h2 id="apiModalTitle">
+                    Add API
+                </h2>
+
+            </div>
+
+
+            <button
+                type="button"
+                id="closeApiModal"
+                class="api-modal-close">
+
+                ×
+
+            </button>
+
+        </div>
+
+
+        <form id="apiForm">
+
+            <input
+                type="hidden"
+                id="apiId">
+
+
+            <div class="form-group">
+
+                <label for="apiName">
+                    API Name
+                </label>
+
+                <input
+                    type="text"
+                    id="apiName"
+                    placeholder="Example API"
+                    required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="apiUrl">
+                    API URL
+                </label>
+
+                <input
+                    type="url"
+                    id="apiUrl"
+                    placeholder="https://example.com/api"
+                    required>
+
+            </div>
+
+
+            <div class="form-row">
+
+                <div class="form-group">
+
+                    <label for="apiMethod">
+                        Method
+                    </label>
+
+                    <select id="apiMethod">
+
+                        <option value="GET">
+                            GET
+                        </option>
+
+                        <option value="POST">
+                            POST
+                        </option>
+
+                        <option value="PUT">
+                            PUT
+                        </option>
+
+                        <option value="PATCH">
+                            PATCH
+                        </option>
+
+                        <option value="DELETE">
+                            DELETE
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="expectedStatus">
+                        Expected Status
+                    </label>
+
+                    <input
+                        type="number"
+                        id="expectedStatus"
+                        value="200"
+                        min="100"
+                        max="599"
+                        required>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-row">
+
+                <div class="form-group">
+
+                    <label for="intervalSeconds">
+                        Check Interval
+                    </label>
+
+                    <select id="intervalSeconds">
+
+                        <option value="60">
+                            Every 1 minute
+                        </option>
+
+                        <option value="300" selected>
+                            Every 5 minutes
+                        </option>
+
+                        <option value="600">
+                            Every 10 minutes
+                        </option>
+
+                        <option value="900">
+                            Every 15 minutes
+                        </option>
+
+                        <option value="1800">
+                            Every 30 minutes
+                        </option>
+
+                        <option value="3600">
+                            Every 1 hour
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="isActive">
+                        Monitoring
+                    </label>
+
+                    <select id="isActive">
+
+                        <option value="1">
+                            Enabled
+                        </option>
+
+                        <option value="0">
+                            Disabled
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="apiFormMessage"
+                class="api-form-message">
+            </div>
+
+
+            <div class="api-modal-actions">
+
+                <button
+                    type="button"
+                    id="cancelApiModal"
+                    class="api-cancel-btn">
+
+                    Cancel
+
+                </button>
+
+
+                <button
+                    type="submit"
+                    class="api-save-btn">
+
+                    Save API
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- ================= DASHBOARD JAVASCRIPT ================= -->
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/logout.js') }}"></script>
+
+</body>
+
+</html>
+

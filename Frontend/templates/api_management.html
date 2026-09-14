@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>API Management - APIWatch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <link rel="icon"
+          href="{{ url_for('static', filename='favicon.ico') }}">
+
+</head>
+
+
+<body>
+
+<div class="dashboard">
+
+
+    <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                A
+            </div>
+
+            <div>
+
+                <h2>
+                    APIWatch
+                </h2>
+
+                <span>
+                    Monitoring Platform
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <nav>
+
+            <a href="/dashboard">
+
+                <span class="nav-icon">
+                    ▦
+                </span>
+
+                <span>
+                    Dashboard
+                </span>
+
+            </a>
+
+
+            <a href="/dashboard/apis"
+               class="active">
+
+                <span class="nav-icon">
+                    ◉
+                </span>
+
+                <span>
+                    APIs
+                </span>
+
+            </a>
+
+
+            <a href="/add-api">
+
+                <span class="nav-icon">
+                    ＋
+                </span>
+
+                <span>
+                    Add API
+                </span>
+
+            </a>
+
+
+            <a href="/dashboard/alerts">
+
+                <span class="nav-icon">
+                    ♢
+                </span>
+
+                <span>
+                    Alerts
+                </span>
+
+            </a>
+
+
+            <a href="/dashboard/history">
+
+                <span class="nav-icon">
+                    ◷
+                </span>
+
+                <span>
+                    History
+                </span>
+
+            </a>
+
+        </nav>
+
+
+        <!-- =================================================
+             USER INFORMATION
+             ================================================= -->
+
+        <div class="sidebar-user">
+
+            <div class="user-avatar">
+
+                <span id="userInitial">
+                    U
+                </span>
+
+            </div>
+
+
+            <div class="user-info">
+
+                <strong id="userName">
+                    Loading...
+                </strong>
+
+                <small id="userEmail">
+                    Loading...
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             SIDEBAR FOOTER
+             ================================================= -->
+
+        <div class="sidebar-footer">
+
+            <div class="monitoring-status">
+
+                <span class="online-dot"></span>
+
+                Monitoring system active
+
+            </div>
+
+
+            <button
+                type="button"
+                id="logoutButton"
+                class="logout-btn">
+
+                <span>
+                    ↪
+                </span>
+
+                Logout
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <main class="main-content">
+
+
+        <!-- =================================================
+             PAGE HEADER
+             ================================================= -->
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>
+                    API Management
+                </h1>
+
+                <p>
+                    Manage and monitor your APIs
+                </p>
+
+            </div>
+
+
+            <a href="/add-api"
+               class="btn-primary">
+
+                + Add API
+
+            </a>
+
+        </div>
+
+
+
+        <!-- =================================================
+             API SUMMARY
+             ================================================= -->
+
+        <div class="api-summary">
+
+
+            <!-- TOTAL APIs -->
+
+            <div class="summary-card">
+
+                <div class="summary-icon">
+                    📡
+                </div>
+
+
+                <div class="summary-info">
+
+                    <span>
+                        My APIs
+                    </span>
+
+                    <strong id="totalApiCount">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ACTIVE APIs -->
+
+            <div class="summary-card">
+
+                <div class="summary-icon">
+                    🟢
+                </div>
+
+
+                <div class="summary-info">
+
+                    <span>
+                        Monitoring
+                    </span>
+
+                    <strong id="activeApiCount">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- INACTIVE APIs -->
+
+            <div class="summary-card">
+
+                <div class="summary-icon">
+                    📊
+                </div>
+
+
+                <div class="summary-info">
+
+                    <span>
+                        Inactive
+                    </span>
+
+                    <strong id="inactiveApiCount">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             API LIST
+             ================================================= -->
+
+        <section class="api-section">
+
+
+            <div class="section-header">
+
+                <h2>
+                    Your APIs
+                </h2>
+
+            </div>
+
+
+            <div id="apiList">
+
+                <div class="api-card">
+
+                    <div>
+
+                        <h3>
+                            Loading APIs...
+                        </h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/logout.js') }}"></script>
+
+
+</body>
+
+</html>

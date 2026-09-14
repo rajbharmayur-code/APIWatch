@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Alerts - APIWatch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <link rel="icon"
+          href="{{ url_for('static', filename='favicon.ico') }}">
+
+</head>
+
+
+<body>
+
+<div class="dashboard">
+
+
+    <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                A
+            </div>
+
+            <div>
+
+                <h2>
+                    APIWatch
+                </h2>
+
+                <span>
+                    Monitoring Platform
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <nav>
+
+            <a href="/dashboard">
+
+                <span class="nav-icon">
+                    ▦
+                </span>
+
+                <span>
+                    Dashboard
+                </span>
+
+            </a>
+
+
+            <a href="/dashboard/apis">
+
+                <span class="nav-icon">
+                    ◉
+                </span>
+
+                <span>
+                    APIs
+                </span>
+
+            </a>
+
+
+            <a href="/add-api">
+
+                <span class="nav-icon">
+                    ＋
+                </span>
+
+                <span>
+                    Add API
+                </span>
+
+            </a>
+
+
+            <a href="/dashboard/alerts"
+               class="active">
+
+                <span class="nav-icon">
+                    ⚠
+                </span>
+
+                <span>
+                    Alerts
+                </span>
+
+            </a>
+
+
+            <a href="/dashboard/history">
+
+                <span class="nav-icon">
+                    ◷
+                </span>
+
+                <span>
+                    History
+                </span>
+
+            </a>
+
+        </nav>
+
+
+        <!-- =================================================
+             USER INFORMATION
+             ================================================= -->
+
+        <div class="sidebar-user">
+
+            <div class="user-avatar">
+
+                <span id="userInitial">
+                    U
+                </span>
+
+            </div>
+
+
+            <div class="user-info">
+
+                <strong id="userName">
+                    Loading...
+                </strong>
+
+                <small id="userEmail">
+                    Loading...
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             SIDEBAR FOOTER
+             ================================================= -->
+
+        <div class="sidebar-footer">
+
+            <div class="monitoring-status">
+
+                <span class="online-dot"></span>
+
+                Monitoring system active
+
+            </div>
+
+
+            <button
+                type="button"
+                id="logoutButton"
+                class="logout-btn">
+
+                <span>
+                    ↪
+                </span>
+
+                Logout
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <main class="main-content">
+
+
+        <!-- =================================================
+             PAGE HEADER
+             ================================================= -->
+
+        <div class="page-header">
+
+            <div>
+
+                <h1>
+                    Alerts
+                </h1>
+
+                <p>
+                    Monitor API failures and alert activity
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             ACTIVE ALERTS
+             ================================================= -->
+
+        <section class="dashboard-section">
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>
+                        Active Alerts
+                    </h2>
+
+                    <p>
+                        Currently unresolved API alerts
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div id="alertsList">
+
+                <div class="api-card">
+
+                    <div class="api-card-info">
+
+                        Loading alerts...
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             ALERT HISTORY
+             ================================================= -->
+
+        <section class="dashboard-section">
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>
+                        Alert History
+                    </h2>
+
+                    <p>
+                        Resolved alerts organized by API
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div id="alertHistoryList">
+
+                <div class="api-card">
+
+                    <div class="api-card-info">
+
+                        Loading alert history...
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+
+<!-- =========================================================
+     ALERT JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+
+console.log("ALERTS PAGE LOADED");
+
+
+
+/* =========================================================
+   ESCAPE HTML
+   ========================================================= */
+
+function escapeHtml(value) {
+
+    if (
+        value === null ||
+        value === undefined
+    ) {
+
+        return "";
+
+    }
+
+
+    return String(value)
+
+        .replace(/&/g, "&amp;")
+
+        .replace(/</g, "&lt;")
+
+        .replace(/>/g, "&gt;")
+
+        .replace(/"/g, "&quot;")
+
+        .replace(/'/g, "&#039;");
+
+}
+
+
+
+/* =========================================================
+   FORMAT DATE
+   ========================================================= */
+
+function formatDate(dateValue) {
+
+    if (!dateValue) {
+
+        return "—";
+
+    }
+
+
+    const value =
+        String(dateValue);
+
+
+    const match =
+        value.match(
+            /^[A-Za-z]{3},\s+(\d{2})\s+([A-Za-z]{3})\s+(\d{4})\s+(\d{2}):(\d{2}):(\d{2})/
+        );
+
+
+    if (match) {
+
+        const months = {
+
+            Jan: "01",
+            Feb: "02",
+            Mar: "03",
+            Apr: "04",
+            May: "05",
+            Jun: "06",
+            Jul: "07",
+            Aug: "08",
+            Sep: "09",
+            Oct: "10",
+            Nov: "11",
+            Dec: "12"
+
+        };
+
+
+        let hour =
+            Number(match[4]);
+
+
+        const minute =
+            match[5];
+
+
+        const second =
+            match[6];
+
+
+        const ampm =
+            hour >= 12
+                ? "pm"
+                : "am";
+
+
+        hour =
+            hour % 12;
+
+
+        if (hour === 0) {
+
+            hour = 12;
+
+        }
+
+
+        return `${match[1]}/${months[match[2]]}/${match[3]}, ${String(hour).padStart(2, "0")}:${minute}:${second} ${ampm}`;
+
+    }
+
+
+    const date =
+        new Date(value);
+
+
+    if (
+        isNaN(
+            date.getTime()
+        )
+    ) {
+
+        return escapeHtml(value);
+
+    }
+
+
+    return date.toLocaleString(
+        "en-IN",
+        {
+            timeZone: "Asia/Kolkata"
+        }
+    );
+
+}
+
+
+
+/* =========================================================
+   LOAD ACTIVE ALERTS
+   ========================================================= */
+
+async function loadAlerts() {
+
+    const alertsList =
+        document.getElementById(
+            "alertsList"
+        );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/apis/alerts"
+            );
+
+
+        const data =
+            await response.json();
+
+
+        console.log(
+            "Active alerts:",
+            data
+        );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                "Failed to load alerts"
+            );
+
+        }
+
+
+        const alerts =
+            data.alerts || [];
+
+
+
+        /* =================================================
+           NO ACTIVE ALERTS
+           ================================================= */
+
+        if (
+            alerts.length === 0
+        ) {
+
+            alertsList.innerHTML = `
+
+                <div class="api-card">
+
+                    <div class="api-card-info">
+
+                        <div style="
+                            font-size:16px;
+                            font-weight:700;
+                        ">
+
+                            No Active Alerts
+
+                        </div>
+
+
+                        <div style="
+                            margin-top:6px;
+                            color:#94a3b8;
+                        ">
+
+                            All monitored APIs are currently healthy.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+
+        /* =================================================
+           DISPLAY ACTIVE ALERTS
+           ================================================= */
+
+        alertsList.innerHTML = "";
+
+
+        alerts.forEach(
+            alert => {
+
+                alertsList.innerHTML += `
+
+                    <div class="api-card">
+
+                        <div class="api-card-info">
+
+
+                            <div style="
+                                display:flex;
+                                align-items:center;
+                                justify-content:space-between;
+                                gap:15px;
+                                margin-bottom:12px;
+                            ">
+
+
+                                <div>
+
+                                    <div style="
+                                        font-size:17px;
+                                        font-weight:700;
+                                    ">
+
+                                        ${escapeHtml(
+                                            alert.api_name
+                                        )}
+
+                                    </div>
+
+
+                                    <div style="
+                                        margin-top:4px;
+                                        color:#94a3b8;
+                                        font-size:13px;
+                                    ">
+
+                                        Alert ID:
+                                        #${escapeHtml(
+                                            alert.alert_id
+                                        )}
+
+                                    </div>
+
+                                </div>
+
+
+                                <span class="api-status-badge inactive">
+
+                                    <span class="status-indicator"></span>
+
+                                    ACTIVE
+
+                                </span>
+
+
+                            </div>
+
+
+
+                            <div style="
+                                display:grid;
+                                grid-template-columns:
+                                    repeat(
+                                        auto-fit,
+                                        minmax(160px,1fr)
+                                    );
+                                gap:12px;
+                            ">
+
+
+                                <div>
+
+                                    <div style="
+                                        color:#94a3b8;
+                                        font-size:12px;
+                                    ">
+
+                                        Severity
+
+                                    </div>
+
+
+                                    <div style="
+                                        margin-top:4px;
+                                        font-weight:700;
+                                    ">
+
+                                        ${escapeHtml(
+                                            alert.severity
+                                        )}
+
+                                    </div>
+
+                                </div>
+
+
+
+                                <div>
+
+                                    <div style="
+                                        color:#94a3b8;
+                                        font-size:12px;
+                                    ">
+
+                                        Alert Type
+
+                                    </div>
+
+
+                                    <div style="
+                                        margin-top:4px;
+                                        font-weight:700;
+                                    ">
+
+                                        ${escapeHtml(
+                                            alert.alert_type
+                                        )}
+
+                                    </div>
+
+                                </div>
+
+
+
+                                <div>
+
+                                    <div style="
+                                        color:#94a3b8;
+                                        font-size:12px;
+                                    ">
+
+                                        Created
+
+                                    </div>
+
+
+                                    <div style="
+                                        margin-top:4px;
+                                        font-weight:700;
+                                    ">
+
+                                        ${formatDate(
+                                            alert.created_at
+                                        )}
+
+                                    </div>
+
+                                </div>
+
+
+                            </div>
+
+
+
+                            <div style="
+                                margin-top:16px;
+                                padding:12px 14px;
+                                border-radius:10px;
+                                background:rgba(15,23,42,.7);
+                                color:#cbd5e1;
+                                line-height:1.5;
+                            ">
+
+                                ${escapeHtml(
+                                    alert.message
+                                )}
+
+                            </div>
+
+
+                        </div>
+
+
+                        <div class="api-card-actions">
+
+                            <button
+                                class="api-edit-btn"
+                                onclick="resolveAlert(${alert.alert_id})">
+
+                                Resolve
+
+                            </button>
+
+                        </div>
+
+
+                    </div>
+
+                `;
+
+            }
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Error loading active alerts:",
+            error
+        );
+
+
+        alertsList.innerHTML = `
+
+            <div class="api-card">
+
+                <div class="api-card-info">
+
+                    <div style="
+                        color:#fca5a5;
+                        font-weight:700;
+                    ">
+
+                        Failed to load alerts
+
+                    </div>
+
+
+                    <div style="
+                        margin-top:6px;
+                        color:#94a3b8;
+                    ">
+
+                        ${escapeHtml(
+                            error.message
+                        )}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+
+/* =========================================================
+   LOAD ALERT HISTORY
+   ========================================================= */
+
+async function loadAlertHistory() {
+
+    const historyList =
+        document.getElementById(
+            "alertHistoryList"
+        );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/apis/alerts/history"
+            );
+
+
+        const data =
+            await response.json();
+
+
+        console.log(
+            "Alert history:",
+            data
+        );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                "Failed to load alert history"
+            );
+
+        }
+
+
+        const alerts =
+            data.alerts || [];
+
+
+
+        /* =================================================
+           NO HISTORY
+           ================================================= */
+
+        if (
+            alerts.length === 0
+        ) {
+
+            historyList.innerHTML = `
+
+                <div class="api-card">
+
+                    <div class="api-card-info">
+
+                        <div style="
+                            font-size:16px;
+                            font-weight:700;
+                        ">
+
+                            No Alert History
+
+                        </div>
+
+
+                        <div style="
+                            margin-top:6px;
+                            color:#94a3b8;
+                        ">
+
+                            Resolved alerts will appear here.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+
+        /* =================================================
+           GROUP ALERTS BY API
+           ================================================= */
+
+        const groupedAlerts = {};
+
+
+        alerts.forEach(
+            alert => {
+
+                const apiId =
+                    alert.api_id;
+
+
+                if (
+                    !groupedAlerts[apiId]
+                ) {
+
+                    groupedAlerts[apiId] = {
+
+                        api_name:
+                            alert.api_name,
+
+                        alerts: []
+
+                    };
+
+                }
+
+
+                groupedAlerts[apiId]
+                    .alerts
+                    .push(alert);
+
+            }
+        );
+
+
+        historyList.innerHTML = "";
+
+
+
+        /* =================================================
+           CREATE API GROUPS
+           ================================================= */
+
+        Object.keys(
+            groupedAlerts
+        ).forEach(
+            (apiId, index) => {
+
+                const group =
+                    groupedAlerts[apiId];
+
+
+                const groupId =
+                    `alert-group-${apiId}`;
+
+
+                const alertCount =
+                    group.alerts.length;
+
+
+                historyList.innerHTML += `
+
+                    <div style="
+                        margin-bottom:16px;
+                        border:1px solid rgba(148,163,184,.12);
+                        border-radius:14px;
+                        overflow:hidden;
+                        background:rgba(15,23,42,.45);
+                    ">
+
+
+                        <!-- API HEADER -->
+
+                        <button
+                            type="button"
+                            onclick="toggleAlertGroup('${groupId}')"
+                            style="
+                                width:100%;
+                                border:0;
+                                cursor:pointer;
+                                text-align:left;
+                                padding:18px 20px;
+                                display:flex;
+                                align-items:center;
+                                justify-content:space-between;
+                                gap:15px;
+                                background:rgba(30,41,59,.65);
+                                color:#f8fafc;
+                            ">
+
+
+                            <div style="
+                                display:flex;
+                                align-items:center;
+                                gap:14px;
+                            ">
+
+
+                                <span
+                                    id="${groupId}-arrow"
+                                    style="
+                                        font-size:16px;
+                                        width:20px;
+                                        transition:.2s;
+                                    "
+                                >
+                                    ${index === 0
+                                        ? "▼"
+                                        : "▶"}
+                                </span>
+
+
+                                <div>
+
+                                    <div style="
+                                        font-size:16px;
+                                        font-weight:700;
+                                    ">
+
+                                        ${escapeHtml(
+                                            group.api_name
+                                        )}
+
+                                    </div>
+
+
+                                    <div style="
+                                        margin-top:4px;
+                                        color:#94a3b8;
+                                        font-size:12px;
+                                    ">
+
+                                        ${alertCount}
+                                        resolved
+                                        ${alertCount === 1
+                                            ? "alert"
+                                            : "alerts"}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <span class="api-status-badge active">
+
+                                <span class="status-indicator"></span>
+
+                                RESOLVED
+
+                            </span>
+
+
+                        </button>
+
+
+
+                        <!-- API ALERTS -->
+
+                        <div
+                            id="${groupId}"
+                            style="
+                                display:${index === 0
+                                    ? "block"
+                                    : "none"};
+                                padding:16px;
+                            "
+                        >
+
+
+                            ${group.alerts.map(
+                                alert => `
+
+                                <div
+                                    class="api-card"
+                                    style="
+                                        margin-bottom:12px;
+                                    "
+                                >
+
+
+                                    <div class="api-card-info">
+
+
+                                        <div style="
+                                            display:flex;
+                                            align-items:center;
+                                            justify-content:space-between;
+                                            gap:15px;
+                                            margin-bottom:12px;
+                                        ">
+
+
+                                            <div>
+
+                                                <div style="
+                                                    font-size:16px;
+                                                    font-weight:700;
+                                                ">
+
+                                                    ${escapeHtml(
+                                                        alert.alert_type
+                                                    )}
+
+                                                </div>
+
+
+                                                <div style="
+                                                    margin-top:4px;
+                                                    color:#94a3b8;
+                                                    font-size:12px;
+                                                ">
+
+                                                    Alert ID:
+                                                    #${escapeHtml(
+                                                        alert.alert_id
+                                                    )}
+
+                                                </div>
+
+                                            </div>
+
+
+                                            <span
+                                                class="api-status-badge active">
+
+                                                <span
+                                                    class="status-indicator">
+                                                </span>
+
+                                                RESOLVED
+
+                                            </span>
+
+
+                                        </div>
+
+
+
+                                        <div style="
+                                            display:grid;
+                                            grid-template-columns:
+                                                repeat(
+                                                    auto-fit,
+                                                    minmax(160px,1fr)
+                                                );
+                                            gap:12px;
+                                        ">
+
+
+                                            <div>
+
+                                                <div style="
+                                                    color:#94a3b8;
+                                                    font-size:12px;
+                                                ">
+
+                                                    Severity
+
+                                                </div>
+
+
+                                                <div style="
+                                                    margin-top:4px;
+                                                    font-weight:700;
+                                                ">
+
+                                                    ${escapeHtml(
+                                                        alert.severity
+                                                    )}
+
+                                                </div>
+
+                                            </div>
+
+
+
+                                            <div>
+
+                                                <div style="
+                                                    color:#94a3b8;
+                                                    font-size:12px;
+                                                ">
+
+                                                    Created
+
+                                                </div>
+
+
+                                                <div style="
+                                                    margin-top:4px;
+                                                    font-weight:700;
+                                                ">
+
+                                                    ${formatDate(
+                                                        alert.created_at
+                                                    )}
+
+                                                </div>
+
+                                            </div>
+
+
+
+                                            <div>
+
+                                                <div style="
+                                                    color:#94a3b8;
+                                                    font-size:12px;
+                                                ">
+
+                                                    Resolved
+
+                                                </div>
+
+
+                                                <div style="
+                                                    margin-top:4px;
+                                                    font-weight:700;
+                                                ">
+
+                                                    ${formatDate(
+                                                        alert.resolved_at
+                                                    )}
+
+                                                </div>
+
+                                            </div>
+
+
+                                        </div>
+
+
+
+                                        <div style="
+                                            margin-top:16px;
+                                            padding:12px 14px;
+                                            border-radius:10px;
+                                            background:rgba(15,23,42,.7);
+                                            color:#cbd5e1;
+                                            line-height:1.5;
+                                        ">
+
+                                            ${escapeHtml(
+                                                alert.message
+                                            )}
+
+                                        </div>
+
+
+                                    </div>
+
+
+                                </div>
+
+                            `
+                            ).join("")}
+
+
+                        </div>
+
+
+                    </div>
+
+                `;
+
+            }
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Error loading alert history:",
+            error
+        );
+
+
+        historyList.innerHTML = `
+
+            <div class="api-card">
+
+                <div class="api-card-info">
+
+                    <div style="
+                        color:#fca5a5;
+                        font-weight:700;
+                    ">
+
+                        Failed to load alert history
+
+                    </div>
+
+
+                    <div style="
+                        margin-top:6px;
+                        color:#94a3b8;
+                    ">
+
+                        ${escapeHtml(
+                            error.message
+                        )}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+
+/* =========================================================
+   TOGGLE ALERT HISTORY GROUP
+   ========================================================= */
+
+function toggleAlertGroup(groupId) {
+
+    const group =
+        document.getElementById(
+            groupId
+        );
+
+
+    const arrow =
+        document.getElementById(
+            `${groupId}-arrow`
+        );
+
+
+    if (
+        !group ||
+        !arrow
+    ) {
+
+        return;
+
+    }
+
+
+    if (
+        group.style.display === "none"
+    ) {
+
+        group.style.display =
+            "block";
+
+        arrow.textContent =
+            "▼";
+
+    } else {
+
+        group.style.display =
+            "none";
+
+        arrow.textContent =
+            "▶";
+
+    }
+
+}
+
+
+
+/* =========================================================
+   RESOLVE ALERT
+   ========================================================= */
+
+async function resolveAlert(alertId) {
+
+    try {
+
+        const response =
+            await fetch(
+                `/apis/alerts/resolve/${alertId}`,
+                {
+                    method: "PUT"
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                "Failed to resolve alert"
+            );
+
+        }
+
+
+        console.log(
+            "Alert resolved:",
+            alertId
+        );
+
+
+        await Promise.all([
+
+            loadAlerts(),
+
+            loadAlertHistory()
+
+        ]);
+
+
+    } catch (error) {
+
+        console.error(
+            "Error resolving alert:",
+            error
+        );
+
+
+        alert(
+            "Failed to resolve alert: " +
+            error.message
+        );
+
+    }
+
+}
+
+
+
+/* =========================================================
+   INITIAL LOAD
+   ========================================================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        loadAlerts();
+
+        loadAlertHistory();
+
+    }
+);
+
+</script>
+
+
+<script src="{{ url_for('static', filename='js/logout.js') }}"></script>
+
+
+</body>
+
+</html>
