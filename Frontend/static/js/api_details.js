@@ -613,7 +613,6 @@ function goBackToAPIs() {
 /* =========================================================
    AI ANALYZE
 ========================================================= */
-
 async function analyzeWithAI() {
 
     const button =
@@ -675,8 +674,8 @@ async function analyzeWithAI() {
             </p>
 
             <span>
-                Please wait while Gemini analyzes
-                the monitoring data.
+                Gemini is analyzing the monitoring data.
+                This may take a few seconds.
             </span>
 
         </div>
@@ -684,6 +683,10 @@ async function analyzeWithAI() {
 
 
     try {
+
+        /* =================================================
+           START BACKGROUND GEMINI ANALYSIS
+        ================================================= */
 
         const response =
             await fetch(
@@ -696,7 +699,7 @@ async function analyzeWithAI() {
 
 
         console.log(
-            "AI ANALYSIS RESPONSE:",
+            "AI ANALYSIS START RESPONSE:",
             data
         );
 
@@ -706,21 +709,237 @@ async function analyzeWithAI() {
             throw new Error(
                 data.message ||
                 data.error ||
-                "AI analysis failed."
+                "AI analysis could not be started."
             );
         }
 
 
-        aiContent.innerHTML =
-            formatAIAnalysis(
-                data.analysis || ""
+        const interactionId =
+            data.interaction_id;
+
+
+        if (!interactionId) {
+
+            throw new Error(
+                "Gemini did not return an interaction ID."
+            );
+        }
+
+
+        /* =================================================
+           POLL GEMINI STATUS
+        ================================================= */
+
+        let completed = false;
+
+        let attempts = 0;
+
+        const maxAttempts = 30;
+
+
+        while (
+            !completed &&
+            attempts < maxAttempts
+        ) {
+
+            attempts++;
+
+
+            console.log(
+                `Checking AI status: ${attempts}/${maxAttempts}`
             );
 
 
-        aiSection.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
+            await new Promise(
+                resolve =>
+                    setTimeout(
+                        resolve,
+                        3000
+                    )
+            );
+
+
+            const statusResponse =
+                await fetch(
+                    `/ai/analyze/status/${encodeURIComponent(
+                        interactionId
+                    )}`
+                );
+
+
+            const statusData =
+                await statusResponse.json();
+
+
+            console.log(
+                "AI STATUS RESPONSE:",
+                statusData
+            );
+
+
+            /* =============================================
+               GEMINI QUOTA / RATE LIMIT
+            ============================================= */
+
+            const errorMessage =
+                String(
+                    statusData.error ||
+                    statusData.message ||
+                    ""
+                );
+
+
+            const lowerError =
+                errorMessage.toLowerCase();
+
+
+           if (
+    statusData.status === "failed" &&
+    (
+        errorMessage.includes("429") ||
+        errorMessage.includes("500") ||
+        lowerError.includes("too_many_requests") ||
+        lowerError.includes("quota") ||
+        lowerError.includes("rate limit") ||
+        lowerError.includes("too many requests") ||
+        lowerError.includes("high demand") ||
+        lowerError.includes("api_error")
+    )
+) {
+
+                aiContent.innerHTML = `
+                    <div class="ai-error">
+
+                        <div class="ai-error-icon">
+                            ⚠️
+                        </div>
+
+                        <h3>
+                            Gemini AI Temporarily Unavailable
+                        </h3>
+
+                        <p>
+                            Gemini AI has temporarily reached
+                            its API request limit.
+                        </p>
+
+                        <p>
+                            Please wait a few minutes and
+                            try again.
+                        </p>
+
+                        <button
+                            type="button"
+                            class="ai-retry-btn"
+                            onclick="analyzeWithAI()">
+
+                            🔄 Try Again
+
+                        </button>
+
+                    </div>
+                `;
+
+
+                aiSection.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+
+                completed = true;
+
+                break;
+            }
+
+
+            /* =============================================
+               OTHER FAILED STATUS
+            ============================================= */
+
+            if (
+                statusData.status === "failed"
+            ) {
+
+                throw new Error(
+                    statusData.message ||
+                    statusData.error ||
+                    "Gemini analysis failed."
+                );
+            }
+
+
+            /* =============================================
+               COMPLETED
+            ============================================= */
+
+            if (
+                statusResponse.ok &&
+                statusData.success &&
+                statusData.status === "completed"
+            ) {
+
+                if (!statusData.analysis) {
+
+                    throw new Error(
+                        "Gemini completed without returning an analysis."
+                    );
+                }
+
+
+                aiContent.innerHTML =
+                    formatAIAnalysis(
+                        statusData.analysis
+                    );
+
+
+                aiSection.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+
+                completed = true;
+
+                break;
+            }
+
+
+            /* =============================================
+               STILL PROCESSING
+            ============================================= */
+
+            aiContent.innerHTML = `
+                <div class="ai-loading">
+
+                    <div class="ai-loading-icon">
+                        🤖
+                    </div>
+
+                    <p>
+                        Gemini is analyzing your API...
+                    </p>
+
+                    <span>
+                        Analysis is still processing.
+                        Please wait...
+                    </span>
+
+                </div>
+            `;
+        }
+
+
+        /* =================================================
+           TIMEOUT
+        ================================================= */
+
+        if (!completed) {
+
+            throw new Error(
+                "AI analysis is taking longer than expected. Please try again."
+            );
+        }
 
 
     } catch (error) {
@@ -1155,3 +1374,4 @@ document.addEventListener(
         loadApiDetails();
     }
 );
+

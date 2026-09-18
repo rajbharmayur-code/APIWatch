@@ -127,8 +127,9 @@ def login():
                 "email": user["email"]
             }
         }), 200
-
     except Exception as e:
+
+        print("LOGIN ERROR:", repr(e))
 
         return jsonify({
             "message": "Login failed",

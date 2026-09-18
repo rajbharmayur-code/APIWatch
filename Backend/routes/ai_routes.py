@@ -2,7 +2,7 @@ import os
 import json
 import time
 
-from flask import Blueprint, jsonify, session
+from flask import Blueprint, jsonify, session, request
 from db import get_db_connection
 from google import genai
 
@@ -38,37 +38,35 @@ def get_gemini_client():
     api_key = os.getenv("GEMINI_API_KEY")
 
     if not api_key:
-        raise Exception("GEMINI_API_KEY is not configured")
+        raise Exception(
+            "GEMINI_API_KEY is not configured"
+        )
 
-    return genai.Client(api_key=api_key)
+    return genai.Client(
+    api_key=api_key,
+    http_options={
+        "timeout": 10000,
+        "api_version": "v1beta",
+        "headers": {
+            "Api-Revision": "2026-05-20"
+        }
+    }
+)
 
 
 # =========================================================
-# AI ANALYZE
+# BUILD MONITORING DATA
 # =========================================================
 
-@ai_routes.route("/analyze/<int:api_id>", methods=["GET"])
-def analyze_api(api_id):
-
-    login_error = require_login()
-
-    if login_error:
-        return login_error
-
-    user_id = session["user_id"]
+def get_monitoring_data(api_id, user_id):
 
     conn = None
     cursor = None
 
     try:
 
-        # =================================================
-        # DATABASE
-        # =================================================
-
         conn = get_db_connection()
         cursor = conn.cursor(dictionary=True)
-
 
         # =================================================
         # GET API
@@ -95,12 +93,7 @@ def analyze_api(api_id):
         api = cursor.fetchone()
 
         if not api:
-
-            return jsonify({
-                "success": False,
-                "message": "API not found"
-            }), 404
-
+            return None, None
 
         # =================================================
         # RECENT CHECKS
@@ -123,7 +116,6 @@ def analyze_api(api_id):
         )
 
         checks = cursor.fetchall()
-
 
         # =================================================
         # STATISTICS
@@ -164,7 +156,6 @@ def analyze_api(api_id):
 
         statistics = cursor.fetchone()
 
-
         # =================================================
         # ALERTS
         # =================================================
@@ -188,7 +179,6 @@ def analyze_api(api_id):
 
         alerts = cursor.fetchall()
 
-
         # =================================================
         # SERIALIZE DATABASE VALUES
         # =================================================
@@ -200,26 +190,25 @@ def analyze_api(api_id):
 
             return value
 
-
         for key in api:
             api[key] = serialize_value(api[key])
-
 
         for check in checks:
 
             for key in check:
                 check[key] = serialize_value(check[key])
 
-
         for alert in alerts:
 
             for key in alert:
                 alert[key] = serialize_value(alert[key])
 
+        if statistics:
 
-        # =================================================
-        # MONITORING DATA
-        # =================================================
+            for key in statistics:
+                statistics[key] = serialize_value(
+                    statistics[key]
+                )
 
         monitoring_data = {
             "api": api,
@@ -228,12 +217,24 @@ def analyze_api(api_id):
             "recent_alerts": alerts
         }
 
+        return api, monitoring_data
 
-        # =================================================
-        # AI PROMPT
-        # =================================================
+    finally:
 
-        prompt = f"""
+        if cursor:
+            cursor.close()
+
+        if conn:
+            conn.close()
+
+
+# =========================================================
+# BUILD AI PROMPT
+# =========================================================
+
+def build_prompt(monitoring_data):
+
+    return f"""
 You are an API monitoring and reliability expert.
 
 Analyze the following monitoring data from APIWatch.
@@ -249,6 +250,7 @@ Identify:
 7. Practical recommendations
 
 IMPORTANT:
+
 - Do not invent information.
 - Do not claim a cause as certain unless the data proves it.
 - Clearly distinguish facts from possible causes.
@@ -274,9 +276,51 @@ Use exactly these sections:
 
 APIWatch monitoring data:
 
-{json.dumps(monitoring_data, indent=2, default=str)}
+{json.dumps(
+    monitoring_data,
+    indent=2,
+    default=str
+)}
 """
 
+
+# =========================================================
+# START BACKGROUND AI ANALYSIS
+# =========================================================
+
+@ai_routes.route("/analyze/<int:api_id>", methods=["GET"])
+def analyze_api(api_id):
+
+    login_error = require_login()
+
+    if login_error:
+        return login_error
+
+    user_id = session["user_id"]
+
+    try:
+
+        # =================================================
+        # GET MONITORING DATA
+        # =================================================
+
+        api, monitoring_data = get_monitoring_data(
+            api_id,
+            user_id
+        )
+
+        if not api:
+
+            return jsonify({
+                "success": False,
+                "message": "API not found"
+            }), 404
+
+        # =================================================
+        # BUILD PROMPT
+        # =================================================
+
+        prompt = build_prompt(monitoring_data)
 
         # =================================================
         # GEMINI CLIENT
@@ -284,135 +328,191 @@ APIWatch monitoring data:
 
         client = get_gemini_client()
 
+        print(
+            "Starting Gemini background analysis "
+            "for API:",
+            api_id
+        )
 
         # =================================================
-        # MODEL FALLBACK SYSTEM
+        # BACKGROUND INTERACTION
         # =================================================
 
-        models = [
-            "gemini-3.8-flash",
-            "gemini-3.7-flash",
-            "gemini-2.5-flash"
-        ]
+        interaction = client.interactions.create(
+    model="gemini-3.8-flash",
+    input=prompt,
+    background=True
+)
 
-        response = None
-        last_error = None
+        interaction_id = getattr(
+            interaction,
+            "id",
+            None
+        )
 
-
-        # =================================================
-        # TRY MODELS
-        # =================================================
-
-        for model_name in models:
+        if not interaction_id:
 
             print(
-                f"Trying Gemini model: {model_name}"
+                "Gemini did not return an interaction ID."
             )
-
-            for attempt in range(1, 3):
-
-                try:
-
-                    print(
-                        f"Attempt {attempt}/2 "
-                        f"for {model_name}"
-                    )
-
-                    response = client.models.generate_content(
-                        model=model_name,
-                        contents=prompt
-                    )
-
-                    if response and response.text:
-
-                        print(
-                            f"Gemini analysis successful "
-                            f"using {model_name}"
-                        )
-
-                        break
-
-                except Exception as gemini_error:
-
-                    last_error = str(gemini_error)
-
-                    print(
-                        f"{model_name} attempt "
-                        f"{attempt} failed:"
-                    )
-
-                    print(last_error)
-
-                    temporary_error = (
-                        "503" in last_error
-                        or "UNAVAILABLE" in last_error
-                        or "429" in last_error
-                        or "RESOURCE_EXHAUSTED" in last_error
-                    )
-
-                    if temporary_error and attempt < 2:
-
-                        print(
-                            "Temporary Gemini error. "
-                            "Retrying in 3 seconds..."
-                        )
-
-                        time.sleep(3)
-
-                    else:
-
-                        break
-
-
-            # Stop if a model successfully responded
-
-            if response and response.text:
-                break
-
-
-        # =================================================
-        # NO MODEL AVAILABLE
-        # =================================================
-
-        if not response or not response.text:
 
             return jsonify({
                 "success": False,
-                "message": "AI analysis is temporarily unavailable",
+                "message": (
+                    "AI analysis could not be started"
+                ),
                 "error": (
-                    "All configured Gemini models "
-                    "were unavailable. Please try again later."
+                    "Gemini did not return an interaction ID."
                 )
             }), 503
 
+        print(
+            "Gemini background interaction started:",
+            interaction_id
+        )
 
         # =================================================
-        # SUCCESS
+        # RETURN IMMEDIATELY
         # =================================================
 
         return jsonify({
             "success": True,
+            "status": "processing",
+            "interaction_id": interaction_id,
             "api_id": api_id,
-            "api_name": api["api_name"],
-            "analysis": response.text
-        }), 200
-
+            "api_name": api["api_name"]
+        }), 202
 
     except Exception as e:
 
-        print("AI ANALYSIS ERROR:", str(e))
+        print(
+            "AI ANALYSIS START ERROR:",
+            str(e)
+        )
 
         return jsonify({
             "success": False,
-            "message": "AI analysis failed",
+            "message": (
+                "AI analysis is temporarily unavailable"
+            ),
             "error": str(e)
-        }), 500
+        }), 503
 
 
-    finally:
+# =========================================================
+# CHECK BACKGROUND AI STATUS
+# =========================================================
 
-        if cursor:
-            cursor.close()
+@ai_routes.route("/analyze/status/<interaction_id>", methods=["GET"])
+def analyze_status(interaction_id):
 
-        if conn:
-            conn.close()
+    login_error = require_login()
+
+    if login_error:
+        return login_error
+
+    try:
+
+        client = get_gemini_client()
+
+        print(
+            "Checking Gemini interaction:",
+            interaction_id
+        )
+
+        interaction = client.interactions.get(
+           id= interaction_id
+        )
+
+        status = getattr(
+            interaction,
+            "status",
+            None
+        )
+
+        print(
+            "Gemini interaction status:",
+            status
+        )
+
+        # =================================================
+        # COMPLETED
+        # =================================================
+
+        if status == "completed":
+
+            analysis = getattr(
+                interaction,
+                "output_text",
+                None
+            )
+
+            if not analysis:
+
+                return jsonify({
+                    "success": False,
+                    "status": "failed",
+                    "message": (
+                        "Gemini returned an empty response."
+                    )
+                }), 503
+
+            print(
+                "Gemini analysis completed successfully."
+            )
+
+            return jsonify({
+                "success": True,
+                "status": "completed",
+                "analysis": analysis
+            }), 200
+
+        # =================================================
+        # FAILED
+        # =================================================
+
+        if status == "failed":
+
+            print(
+                "Gemini background interaction failed."
+            )
+
+            return jsonify({
+                "success": False,
+                "status": "failed",
+                "message": (
+                    "AI analysis is temporarily unavailable"
+                ),
+                "error": (
+                    "Gemini could not complete "
+                    "the analysis."
+                )
+            }), 503
+
+        # =================================================
+        # STILL PROCESSING
+        # =================================================
+
+        return jsonify({
+            "success": True,
+            "status": status or "processing"
+        }), 200
+
+    except Exception as e:
+        print("=" * 60)
+        print("AI STATUS ERROR")
+        print("Interaction ID:", interaction_id)
+        print("Error type:", type(e).__name__)
+        print("Error:", str(e))
+        print("=" * 60)
+        
+        return jsonify({
+    "success": False,
+    "status": "failed",
+    "message": str(e),
+    "error": str(e)
+}), 503
+
+
+
+    
