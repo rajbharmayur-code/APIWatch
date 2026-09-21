@@ -1,6 +1,7 @@
 import os
 import json
 import time
+import requests
 
 from flask import Blueprint, jsonify, session, request
 from db import get_db_connection
@@ -44,14 +45,13 @@ def get_gemini_client():
         )
 
     return genai.Client(
-    api_key=api_key,
-    http_options={
-        "api_version": "v1",
-        "timeout": 10000,
-        "retry_options": types.HttpRetryOptions(attempts=1)
-    }
-)
-
+        api_key=api_key,
+        http_options={
+            "api_version": "v1",
+            "timeout": 10000,
+            "retry_options": types.HttpRetryOptions(attempts=1)
+        }
+    )
 
 
 # =========================================================
@@ -339,10 +339,10 @@ def analyze_api(api_id):
         # =================================================
 
         interaction = client.interactions.create(
-    model="gemini-3.7-flash",
-    input=prompt,
-    background=True
-)
+            model="gemini-3.7-flash",
+            input=prompt,
+            background=True
+        )
 
         interaction_id = getattr(
             interaction,
@@ -413,19 +413,67 @@ def analyze_status(interaction_id):
 
     try:
 
-        client = get_gemini_client()
-
         print(
             "Checking Gemini interaction:",
             interaction_id
         )
+
+        api_key = os.getenv("GEMINI_API_KEY")
+
+        if not api_key:
+
+            return jsonify({
+                "success": False,
+                "status": "failed",
+                "message": (
+                    "GEMINI_API_KEY is not configured"
+                )
+            }), 503
+
+        # =================================================
+        # DIRECT GEMINI STATUS REQUEST
+        # =================================================
+
         try:
-            interaction = client.interactions.get(
-                id=interaction_id,
-                timeout=5.0
+
+            response = requests.get(
+                f"https://generativelanguage.googleapis.com/v1/interactions/{interaction_id}",
+                headers={
+                    "x-goog-api-key": api_key
+                },
+                timeout=5
             )
 
+            print(
+                "Gemini status HTTP response:",
+                response.status_code
+            )
+
+            # =================================================
+            # GEMINI TEMPORARILY UNAVAILABLE
+            # =================================================
+
+            if response.status_code != 200:
+
+                print(
+                    "Gemini status HTTP error:",
+                    response.status_code,
+                    response.text
+                )
+
+                return jsonify({
+                    "success": True,
+                    "status": "processing",
+                    "message": (
+                        "Gemini is temporarily unavailable. "
+                        "The analysis will be checked again."
+                    )
+                }), 200
+
+            interaction = response.json()
+
         except Exception as e:
+
             print("=" * 60)
             print("GEMINI STATUS REQUEST ERROR")
             print("Interaction ID:", interaction_id)
@@ -442,8 +490,11 @@ def analyze_status(interaction_id):
                 )
             }), 200
 
-        status = getattr(
-            interaction,
+        # =================================================
+        # GET STATUS
+        # =================================================
+
+        status = interaction.get(
             "status",
             None
         )
@@ -459,8 +510,7 @@ def analyze_status(interaction_id):
 
         if status == "completed":
 
-            analysis = getattr(
-                interaction,
+            analysis = interaction.get(
                 "output_text",
                 None
             )
@@ -517,6 +567,7 @@ def analyze_status(interaction_id):
         }), 200
 
     except Exception as e:
+
         print("=" * 60)
         print("AI STATUS ERROR")
         print("Interaction ID:", interaction_id)
@@ -525,12 +576,8 @@ def analyze_status(interaction_id):
         print("=" * 60)
 
         return jsonify({
-    "success": False,
-    "status": "failed",
-    "message": str(e),
-    "error": str(e)
-}), 503
-
-
-
-
+            "success": False,
+            "status": "failed",
+            "message": str(e),
+            "error": str(e)
+        }), 503
