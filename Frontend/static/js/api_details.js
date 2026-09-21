@@ -734,7 +734,7 @@ async function analyzeWithAI() {
 
         let attempts = 0;
 
-        const maxAttempts = 30;
+        const maxAttempts = 40;
 
 
         while (
@@ -935,11 +935,21 @@ async function analyzeWithAI() {
         ================================================= */
 
         if (!completed) {
+    aiContent.innerHTML = `
+        <div class="ai-processing">
+            <strong>🤖 AI analysis is still processing.</strong>
+            <p>
+                Gemini is taking longer than expected.
+                You can wait and check again later.
+            </p>
+        </div>
+    `;
 
-            throw new Error(
-                "AI analysis is taking longer than expected. Please try again."
-            );
-        }
+    console.log(
+        "AI analysis is still processing. Interaction ID:",
+        interactionId
+    );
+}
 
 
     } catch (error) {

@@ -5,6 +5,7 @@ import time
 from flask import Blueprint, jsonify, session, request
 from db import get_db_connection
 from google import genai
+from google.genai import types
 
 
 # =========================================================
@@ -45,13 +46,12 @@ def get_gemini_client():
     return genai.Client(
     api_key=api_key,
     http_options={
+        "api_version": "v1",
         "timeout": 10000,
-        "api_version": "v1beta",
-        "headers": {
-            "Api-Revision": "2026-05-20"
-        }
+        "retry_options": types.HttpRetryOptions(attempts=1)
     }
 )
+
 
 
 # =========================================================
@@ -339,7 +339,7 @@ def analyze_api(api_id):
         # =================================================
 
         interaction = client.interactions.create(
-    model="gemini-3.8-flash",
+    model="gemini-3.7-flash",
     input=prompt,
     background=True
 )
@@ -505,7 +505,7 @@ def analyze_status(interaction_id):
         print("Error type:", type(e).__name__)
         print("Error:", str(e))
         print("=" * 60)
-        
+
         return jsonify({
     "success": False,
     "status": "failed",
@@ -515,4 +515,4 @@ def analyze_status(interaction_id):
 
 
 
-    
+
