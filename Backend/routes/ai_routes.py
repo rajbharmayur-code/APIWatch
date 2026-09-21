@@ -419,10 +419,28 @@ def analyze_status(interaction_id):
             "Checking Gemini interaction:",
             interaction_id
         )
+        try:
+            interaction = client.interactions.get(
+                id=interaction_id,
+                timeout=5.0
+            )
 
-        interaction = client.interactions.get(
-           id= interaction_id
-        )
+        except Exception as e:
+            print("=" * 60)
+            print("GEMINI STATUS REQUEST ERROR")
+            print("Interaction ID:", interaction_id)
+            print("Error type:", type(e).__name__)
+            print("Error:", str(e))
+            print("=" * 60)
+
+            return jsonify({
+                "success": True,
+                "status": "processing",
+                "message": (
+                    "Gemini is temporarily unavailable. "
+                    "The analysis will be checked again."
+                )
+            }), 200
 
         status = getattr(
             interaction,
