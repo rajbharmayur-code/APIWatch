@@ -437,9 +437,10 @@ def analyze_status(interaction_id):
         try:
 
             response = requests.get(
-                f"https://generativelanguage.googleapis.com/v1/interactions/{interaction_id}",
+                f"https://generativelanguage.googleapis.com/v1beta/interactions/{interaction_id}",
                 headers={
-                    "x-goog-api-key": api_key
+                    "x-goog-api-key": api_key,
+                    "Api-Revision": "2026-05-20"
                 },
                 timeout=5
             )
