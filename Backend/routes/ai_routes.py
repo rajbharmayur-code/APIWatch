@@ -1,9 +1,7 @@
 import os
 import json
-import time
-import requests
 
-from flask import Blueprint, jsonify, session, request
+from flask import Blueprint, jsonify, session
 from db import get_db_connection
 from google import genai
 from google.genai import types
@@ -49,7 +47,9 @@ def get_gemini_client():
         http_options={
             "api_version": "v1",
             "timeout": 10000,
-            "retry_options": types.HttpRetryOptions(attempts=1)
+            "retry_options": types.HttpRetryOptions(
+                attempts=1
+            )
         }
     )
 
@@ -431,47 +431,20 @@ def analyze_status(interaction_id):
             }), 503
 
         # =================================================
-        # DIRECT GEMINI STATUS REQUEST
+        # GET GEMINI INTERACTION STATUS
         # =================================================
 
         try:
 
-            response = requests.get(
-                f"https://generativelanguage.googleapis.com/v1beta/interactions/{interaction_id}",
-                headers={
-                    "x-goog-api-key": api_key,
-                    "Api-Revision": "2026-05-20"
-                },
-                timeout=5
+            client = get_gemini_client()
+
+            interaction = client.interactions.get(
+                id=interaction_id
             )
 
             print(
-                "Gemini status HTTP response:",
-                response.status_code
+                "Gemini interaction retrieved successfully."
             )
-
-            # =================================================
-            # GEMINI TEMPORARILY UNAVAILABLE
-            # =================================================
-
-            if response.status_code != 200:
-
-                print(
-                    "Gemini status HTTP error:",
-                    response.status_code,
-                    response.text
-                )
-
-                return jsonify({
-                    "success": True,
-                    "status": "processing",
-                    "message": (
-                        "Gemini is temporarily unavailable. "
-                        "The analysis will be checked again."
-                    )
-                }), 200
-
-            interaction = response.json()
 
         except Exception as e:
 
@@ -483,19 +456,22 @@ def analyze_status(interaction_id):
             print("=" * 60)
 
             return jsonify({
-                "success": True,
-                "status": "processing",
+                "success": False,
+                "status": "failed",
                 "message": (
-                    "Gemini is temporarily unavailable. "
-                    "The analysis will be checked again."
-                )
-            }), 200
+                    "Gemini could not retrieve the "
+                    "analysis status."
+                ),
+                "error": str(e)
+            }), 503
+
 
         # =================================================
         # GET STATUS
         # =================================================
 
-        status = interaction.get(
+        status = getattr(
+            interaction,
             "status",
             None
         )
@@ -510,9 +486,14 @@ def analyze_status(interaction_id):
         # =================================================
 
         if status == "completed":
-            print("Gemini completed response:", interaction)
 
-            analysis = interaction.get(
+            print(
+                "Gemini completed response:",
+                interaction
+            )
+
+            analysis = getattr(
+                interaction,
                 "output_text",
                 None
             )
@@ -556,6 +537,30 @@ def analyze_status(interaction_id):
                 "error": (
                     "Gemini could not complete "
                     "the analysis."
+                )
+            }), 503
+
+        # =================================================
+        # OTHER TERMINAL STATES
+        # =================================================
+
+        if status in (
+            "cancelled",
+            "incomplete",
+            "budget_exceeded"
+        ):
+
+            print(
+                "Gemini interaction ended with status:",
+                status
+            )
+
+            return jsonify({
+                "success": False,
+                "status": "failed",
+                "message": (
+                    "Gemini analysis ended with status: "
+                    f"{status}"
                 )
             }), 503
 
