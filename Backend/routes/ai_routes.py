@@ -510,6 +510,7 @@ def analyze_status(interaction_id):
         # =================================================
 
         if status == "completed":
+            print("Gemini completed response:", interaction)
 
             analysis = interaction.get(
                 "output_text",
