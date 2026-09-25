@@ -33,16 +33,59 @@ def run_ai_analysis(job_id, prompt):
 
         client = get_gemini_client()
 
-        response = client.models.generate_content(
-            model="gemini-3.6-flash",
-            contents=prompt
+        models = (
+            "gemini-3.6-flash",
+            "gemini-3.8-flash"
         )
+        analysis = None
+        last_error = None
 
-        analysis = getattr(
-            response,
-            "text",
-            None
-        )
+        for model_index, model in enumerate(models):
+            try:
+                print("Trying Gemini model:", model)
+
+                response = client.models.generate_content(
+                    model=model,
+                    contents=prompt
+                )
+
+                analysis = getattr(
+                    response,
+                    "text",
+                    None
+                )
+
+                if analysis:
+                    break
+
+                last_error = RuntimeError(
+                    "Gemini returned an empty response."
+                )
+
+            except Exception as e:
+                last_error = e
+                error_text = str(e).upper()
+                retryable_error = any(
+                    marker in error_text
+                    for marker in (
+                        "503",
+                        "504",
+                        "UNAVAILABLE",
+                        "DEADLINE_EXCEEDED"
+                    )
+                )
+
+                is_last_model = model_index == len(models) - 1
+                if not retryable_error or is_last_model:
+                    raise
+
+                print(
+                    "Gemini model temporarily unavailable; "
+                    "trying fallback model."
+                )
+
+        if not analysis and last_error:
+            raise last_error
 
         if not analysis:
 
