@@ -117,7 +117,7 @@ def get_gemini_client():
         api_key=api_key,
         http_options={
             "api_version": "v1",
-            "timeout": 10000,
+            "timeout": 60000,
             "retry_options": types.HttpRetryOptions(
                 attempts=1
             )
