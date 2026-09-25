@@ -1,5 +1,7 @@
 import os
+import uuid
 import json
+import threading
 
 from flask import Blueprint, jsonify, session
 from db import get_db_connection
@@ -12,6 +14,75 @@ from google.genai import types
 # =========================================================
 
 ai_routes = Blueprint("ai_routes", __name__)
+
+# In-memory storage for background AI analysis jobs
+ai_jobs = {}
+ai_jobs_lock = threading.Lock()
+# =========================================================
+# BACKGROUND AI WORKER
+# =========================================================
+
+def run_ai_analysis(job_id, prompt):
+
+    try:
+
+        print(
+            "Starting Gemini background worker:",
+            job_id
+        )
+
+        client = get_gemini_client()
+
+        response = client.models.generate_content(
+            model="gemini-3.6-flash",
+            contents=prompt
+        )
+
+        analysis = getattr(
+            response,
+            "text",
+            None
+        )
+
+        if not analysis:
+
+            with ai_jobs_lock:
+                ai_jobs[job_id] = {
+                    "status": "failed",
+                    "message": (
+                        "Gemini returned an empty response."
+                    )
+                }
+
+            return
+
+        with ai_jobs_lock:
+            ai_jobs[job_id] = {
+                "status": "completed",
+                "analysis": analysis
+            }
+
+        print(
+            "Gemini background analysis completed:",
+            job_id
+        )
+
+
+    except Exception as e:
+
+        print(
+            "GEMINI BACKGROUND WORKER ERROR:",
+            str(e)
+        )
+
+        with ai_jobs_lock:
+            ai_jobs[job_id] = {
+                "status": "failed",
+                "message": (
+                    "AI analysis is temporarily unavailable"
+                ),
+                "error": str(e)
+            }
 
 
 # =========================================================
@@ -335,40 +406,27 @@ def analyze_api(api_id):
         )
 
         # =================================================
-        # BACKGROUND INTERACTION
+        # START LOCAL BACKGROUND JOB
         # =================================================
 
-        interaction = client.interactions.create(
-            model="gemini-3.8-flash",
-            input=prompt,
-            background=True
+        job_id = str(uuid.uuid4())
+
+        with ai_jobs_lock:
+            ai_jobs[job_id] = {
+                "status": "processing"
+            }
+
+        worker = threading.Thread(
+            target=run_ai_analysis,
+            args=(job_id, prompt),
+            daemon=True
         )
 
-        interaction_id = getattr(
-            interaction,
-            "id",
-            None
-        )
-
-        if not interaction_id:
-
-            print(
-                "Gemini did not return an interaction ID."
-            )
-
-            return jsonify({
-                "success": False,
-                "message": (
-                    "AI analysis could not be started"
-                ),
-                "error": (
-                    "Gemini did not return an interaction ID."
-                )
-            }), 503
+        worker.start()
 
         print(
-            "Gemini background interaction started:",
-            interaction_id
+            "Gemini background job started:",
+            job_id
         )
 
         # =================================================
@@ -378,7 +436,7 @@ def analyze_api(api_id):
         return jsonify({
             "success": True,
             "status": "processing",
-            "interaction_id": interaction_id,
+            "interaction_id": job_id,
             "api_id": api_id,
             "api_name": api["api_name"]
         }), 202
@@ -414,163 +472,58 @@ def analyze_status(interaction_id):
     try:
 
         print(
-            "Checking Gemini interaction:",
+            "Checking local Gemini job:",
             interaction_id
         )
 
-        api_key = os.getenv("GEMINI_API_KEY")
+        with ai_jobs_lock:
+            job = ai_jobs.get(interaction_id)
 
-        if not api_key:
-
+        if job is None:
             return jsonify({
                 "success": False,
                 "status": "failed",
-                "message": (
-                    "GEMINI_API_KEY is not configured"
-                )
-            }), 503
+                "message": "AI analysis job not found."
+            }), 404
 
-        # =================================================
-        # GET GEMINI INTERACTION STATUS
-        # =================================================
-
-        try:
-
-            client = get_gemini_client()
-
-            interaction = client.interactions.get(
-                id=interaction_id
-            )
-
-            print(
-                "Gemini interaction retrieved successfully."
-            )
-
-        except Exception as e:
-
-            print("=" * 60)
-            print("GEMINI STATUS REQUEST ERROR")
-            print("Interaction ID:", interaction_id)
-            print("Error type:", type(e).__name__)
-            print("Error:", str(e))
-            print("=" * 60)
-
-            return jsonify({
-                "success": False,
-                "status": "failed",
-                "message": (
-                    "Gemini could not retrieve the "
-                    "analysis status."
-                ),
-                "error": str(e)
-            }), 503
-
-
-        # =================================================
-        # GET STATUS
-        # =================================================
-
-        status = getattr(
-            interaction,
-            "status",
-            None
-        )
+        status = job.get("status", "processing")
 
         print(
-            "Gemini interaction status:",
+            "Local Gemini job status:",
             status
         )
 
-        # =================================================
-        # COMPLETED
-        # =================================================
-
         if status == "completed":
-
-            print(
-                "Gemini completed response:",
-                interaction
-            )
-
-            analysis = getattr(
-                interaction,
-                "output_text",
-                None
-            )
+            analysis = job.get("analysis")
 
             if not analysis:
-
                 return jsonify({
                     "success": False,
                     "status": "failed",
-                    "message": (
-                        "Gemini returned an empty response."
-                    )
+                    "message": "Gemini returned an empty response."
                 }), 503
 
-            print(
-                "Gemini analysis completed successfully."
-            )
-
+            print("Gemini analysis completed successfully.")
             return jsonify({
                 "success": True,
                 "status": "completed",
                 "analysis": analysis
             }), 200
 
-        # =================================================
-        # FAILED
-        # =================================================
-
         if status == "failed":
-
-            print(
-                "Gemini background interaction failed."
-            )
-
             return jsonify({
                 "success": False,
                 "status": "failed",
-                "message": (
+                "message": job.get(
+                    "message",
                     "AI analysis is temporarily unavailable"
                 ),
-                "error": (
-                    "Gemini could not complete "
-                    "the analysis."
-                )
+                "error": job.get("error")
             }), 503
-
-        # =================================================
-        # OTHER TERMINAL STATES
-        # =================================================
-
-        if status in (
-            "cancelled",
-            "incomplete",
-            "budget_exceeded"
-        ):
-
-            print(
-                "Gemini interaction ended with status:",
-                status
-            )
-
-            return jsonify({
-                "success": False,
-                "status": "failed",
-                "message": (
-                    "Gemini analysis ended with status: "
-                    f"{status}"
-                )
-            }), 503
-
-        # =================================================
-        # STILL PROCESSING
-        # =================================================
 
         return jsonify({
             "success": True,
-            "status": status or "processing"
+            "status": status
         }), 200
 
     except Exception as e:
