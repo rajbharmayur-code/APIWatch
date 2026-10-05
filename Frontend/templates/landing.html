@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>APIWatch | API Monitoring Platform</title>
+
+    <meta name="description"
+          content="APIWatch is an automated API health monitoring, performance tracking and failure alerting platform.">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #080f1c;
+            color: #e8eef7;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            width: min(1160px, 92%);
+            margin: auto;
+        }
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(8, 15, 28, 0.94);
+            border-bottom: 1px solid #1c2a3e;
+            backdrop-filter: blur(12px);
+        }
+
+        .nav-inner {
+            height: 74px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            background: linear-gradient(145deg, #7fa5c9, #5f84aa);
+            color: white;
+            font-size: 21px;
+            font-weight: 700;
+            box-shadow: 0 5px 18px rgba(78, 130, 183, 0.18);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 34px;
+        }
+
+        .nav-links a {
+            color: #8291a6;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #e8eef7;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .login-btn {
+            padding: 10px 16px;
+            color: #dce7f5;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-cta,
+        .primary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 20px;
+            border-radius: 9px;
+            background: #285bd7;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid #3469e4;
+            transition: 0.2s;
+        }
+
+        .nav-cta:hover,
+        .primary-btn:hover {
+            background: #3469e4;
+            transform: translateY(-1px);
+        }
+
+        /* =========================
+           HERO
+        ========================= */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 105px 0 100px;
+            background:
+                radial-gradient(
+                    circle at 80% 35%,
+                    rgba(43, 93, 170, 0.17),
+                    transparent 34%
+                ),
+                linear-gradient(
+                    180deg,
+                    #0b1423 0%,
+                    #080f1c 100%
+                );
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            right: -250px;
+            top: -250px;
+            border-radius: 50%;
+            background: rgba(69, 112, 174, 0.08);
+        }
+
+        .hero-grid {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 0.92fr;
+            align-items: center;
+            gap: 70px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 13px;
+            margin-bottom: 20px;
+            border: 1px solid #29466a;
+            border-radius: 20px;
+            background: #101e32;
+            color: #8db4df;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #78bd99;
+            box-shadow: 0 0 8px rgba(120, 189, 153, 0.45);
+        }
+
+        .hero h1 {
+            max-width: 650px;
+            margin-bottom: 22px;
+            color: #f0f5fb;
+            font-size: clamp(43px, 5vw, 65px);
+            line-height: 1.08;
+            letter-spacing: -2px;
+        }
+
+        .hero h1 span {
+            color: #3f76ed;
+        }
+
+        .hero-text {
+            max-width: 570px;
+            margin-bottom: 30px;
+            color: #8998ac;
+            font-size: 17px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .secondary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 20px;
+            border: 1px solid #33445b;
+            border-radius: 9px;
+            background: #101a2a;
+            color: #d9e3ef;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .secondary-btn:hover {
+            border-color: #55749b;
+            background: #142238;
+        }
+
+        .hero-note {
+            margin-top: 17px;
+            color: #617187;
+            font-size: 12px;
+        }
+
+        /* =========================
+           DASHBOARD PREVIEW
+        ========================= */
+
+        .dashboard-preview {
+            position: relative;
+            padding: 17px;
+            border: 1px solid #293c55;
+            border-radius: 16px;
+            background: linear-gradient(
+                145deg,
+                #101c2e,
+                #0b1422
+            );
+            box-shadow:
+                0 25px 70px rgba(0, 0, 0, 0.35),
+                0 0 50px rgba(43, 92, 161, 0.08);
+        }
+
+        .preview-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 3px 15px;
+            border-bottom: 1px solid #1d2b40;
+        }
+
+        .preview-title {
+            color: #e5edf7;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .preview-live {
+            padding: 5px 9px;
+            border: 1px solid #234b3c;
+            border-radius: 15px;
+            background: #10251f;
+            color: #78bd99;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .preview-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .stat-box {
+            padding: 13px;
+            border: 1px solid #203149;
+            border-radius: 9px;
+            background: #0d1929;
+        }
+
+        .stat-label {
+            color: #718198;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .stat-value {
+            margin-top: 4px;
+            color: #edf3fa;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .stat-healthy {
+            color: #7fc29d;
+        }
+
+        .stat-alert {
+            color: #dca36b;
+        }
+
+        .api-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .api-row {
+            display: grid;
+            grid-template-columns: 8px 1fr auto;
+            align-items: center;
+            gap: 10px;
+            padding: 11px;
+            border: 1px solid #1e3048;
+            border-radius: 8px;
+            background: #0c1727;
+        }
+
+        .api-status {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+
+        .online {
+            background: #71ba95;
+            box-shadow: 0 0 6px rgba(113, 186, 149, 0.35);
+        }
+
+        .warning {
+            background: #d8a35e;
+        }
+
+        .api-name {
+            color: #dce6f2;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .api-time {
+            color: #718198;
+            font-size: 10px;
+        }
+
+        /* =========================
+           SECTION
+        ========================= */
+
+        .section {
+            padding: 90px 0;
+        }
+
+        .section-heading {
+            max-width: 650px;
+            margin: 0 auto 45px;
+            text-align: center;
+        }
+
+        .section-label {
+            color: #6e9de5;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+        }
+
+        .section-heading h2 {
+            margin: 9px 0 12px;
+            color: #edf3fa;
+            font-size: 35px;
+            line-height: 1.2;
+        }
+
+        .section-heading p {
+            color: #748398;
+            font-size: 15px;
+        }
+
+        /* =========================
+           FEATURES
+        ========================= */
+
+        .features {
+            background: #080f1c;
+            border-top: 1px solid #111e2e;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .feature-card {
+            padding: 25px;
+            border: 1px solid #1d2d43;
+            border-radius: 13px;
+            background: #0c1727;
+            transition: 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-3px);
+            border-color: #304c70;
+            background: #0e1a2c;
+        }
+
+        .feature-icon {
+            width: 41px;
+            height: 41px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 17px;
+            border: 1px solid #29415e;
+            border-radius: 10px;
+            background: #122139;
+            color: #80a9d2;
+            font-size: 18px;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 8px;
+            color: #dce6f2;
+            font-size: 16px;
+        }
+
+        .feature-card p {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        /* =========================
+           HOW IT WORKS
+        ========================= */
+
+        .how-section {
+            background: #0b1422;
+            border-top: 1px solid #111e2e;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .step {
+            padding: 24px;
+            border: 1px solid #1e2e44;
+            border-radius: 12px;
+            background: #0d1828;
+        }
+
+        .step-number {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            border: 1px solid #36537a;
+            border-radius: 50%;
+            background: #15263e;
+            color: #91b6df;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .step h3 {
+            margin-bottom: 7px;
+            color: #dce6f2;
+            font-size: 15px;
+        }
+
+        .step p {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        /* =========================
+           WHY APIWATCH
+        ========================= */
+
+        .benefits {
+            background: #080f1c;
+        }
+
+        .benefit-grid {
+            display: grid;
+            grid-template-columns: 1fr 0.9fr;
+            gap: 65px;
+            align-items: center;
+        }
+
+        .benefit-content h2 {
+            margin: 9px 0 15px;
+            color: #edf3fa;
+            font-size: 35px;
+            line-height: 1.2;
+        }
+
+        .benefit-content > p {
+            margin-bottom: 25px;
+            color: #748398;
+            font-size: 15px;
+        }
+
+        .benefit-list {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .check {
+            width: 21px;
+            height: 21px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #285040;
+            border-radius: 50%;
+            background: #10261f;
+            color: #78bd99;
+            font-size: 11px;
+        }
+
+        .benefit-item span:last-child {
+            color: #9aa8ba;
+            font-size: 14px;
+        }
+
+        /* =========================
+           RELIABILITY PANEL
+        ========================= */
+
+        .benefit-panel {
+            padding: 28px;
+            border: 1px solid #263a53;
+            border-radius: 15px;
+            background: linear-gradient(
+                145deg,
+                #101d30,
+                #0b1524
+            );
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+        }
+
+        .panel-label {
+            color: #7295bd;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .benefit-panel h3 {
+            margin: 8px 0 22px;
+            color: #e5edf7;
+            font-size: 21px;
+        }
+
+        .metric {
+            padding: 15px 0;
+            border-bottom: 1px solid #1d2b3f;
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #8b9aae;
+            font-size: 12px;
+        }
+
+        .metric-value {
+            color: #79bb97;
+            font-weight: 700;
+        }
+
+        .metric-bar {
+            height: 5px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #1a293b;
+        }
+
+        .metric-fill {
+            height: 100%;
+            width: 94%;
+            border-radius: 10px;
+            background: #76b997;
+        }
+
+        .metric-fill.performance {
+            width: 87%;
+            background: #638fd0;
+        }
+
+        .metric-fill.reliability {
+            width: 98%;
+            background: #8a9fca;
+        }
+
+        /* =========================
+           CTA
+        ========================= */
+
+        .cta-section {
+            padding: 80px 0;
+            border-top: 1px solid #1b2a3e;
+            background:
+                radial-gradient(
+                    circle at center,
+                    rgba(48, 91, 155, 0.15),
+                    transparent 55%
+                ),
+                #0b1422;
+        }
+
+        .cta-box {
+            padding: 55px 25px;
+            text-align: center;
+            border: 1px solid #263b57;
+            border-radius: 16px;
+            background: #0e1a2b;
+        }
+
+        .cta-box h2 {
+            margin-bottom: 12px;
+            color: #edf3fa;
+            font-size: 34px;
+        }
+
+        .cta-box p {
+            max-width: 580px;
+            margin: 0 auto 25px;
+            color: #748398;
+            font-size: 15px;
+        }
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        footer {
+            padding: 30px 0;
+            border-top: 1px solid #182639;
+            background: #070d17;
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .footer-logo {
+            color: #dce6f2;
+            font-weight: 700;
+        }
+
+        .footer-text {
+            color: #59697e;
+            font-size: 11px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 22px;
+            color: #69798d;
+            font-size: 12px;
+        }
+
+        .footer-links a:hover {
+            color: #dce6f2;
+        }
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 900px) {
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 45px;
+            }
+
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .benefit-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .nav-actions .login-btn {
+                display: none;
+            }
+
+            .nav-cta {
+                padding: 9px 13px;
+                font-size: 12px;
+            }
+
+            .logo {
+                font-size: 19px;
+            }
+
+            .logo-icon {
+                width: 35px;
+                height: 35px;
+            }
+
+            .hero {
+                padding: 70px 0;
+            }
+
+            .hero h1 {
+                font-size: 41px;
+                letter-spacing: -1.5px;
+            }
+
+            .hero-text {
+                font-size: 15px;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .hero-buttons a {
+                text-align: center;
+            }
+
+            .preview-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-grid,
+            .steps {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 70px 0;
+            }
+
+            .section-heading h2,
+            .benefit-content h2,
+            .cta-box h2 {
+                font-size: 29px;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =========================
+         NAVBAR
+    ========================== -->
+
+    <header class="navbar">
+
+        <div class="container nav-inner">
+
+            <a href="/" class="logo">
+                <span class="logo-icon">A</span>
+                <span>APIWatch</span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#benefits">Benefits</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="/login" class="login-btn">Login</a>
+                <a href="/register" class="nav-cta">Get Started</a>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         HERO
+    ========================== -->
+
+    <main>
+
+        <section class="hero">
+
+            <div class="container hero-grid">
+
+                <div>
+
+                    <div class="hero-badge">
+                        <span class="status-dot"></span>
+                        Automated API Monitoring
+                    </div>
+
+                    <h1>
+                        Monitor Your APIs.
+                        <span>Stay Reliable.</span>
+                    </h1>
+
+                    <p class="hero-text">
+                        APIWatch automatically monitors your APIs,
+                        tracks performance, detects failures and helps
+                        you maintain reliable services from one dashboard.
+                    </p>
+
+                    <div class="hero-buttons">
+
+                        <a href="/register" class="primary-btn">
+                            Get Started
+                        </a>
+
+                        <a href="/login" class="secondary-btn">
+                            Login to Dashboard
+                        </a>
+
+                    </div>
+
+                    <p class="hero-note">
+                        Health monitoring • Performance tracking • Failure alerts
+                    </p>
+
+                </div>
+
+
+                <!-- APIWATCH DASHBOARD PREVIEW -->
+
+                <div class="dashboard-preview">
+
+                    <div class="preview-top">
+                        <span class="preview-title">
+                            APIWatch Dashboard
+                        </span>
+
+                        <span class="preview-live">
+                            ● OPERATIONAL
+                        </span>
+                    </div>
+
+
+                    <div class="preview-stats">
+
+                        <div class="stat-box">
+                            <div class="stat-label">
+                                Total APIs
+                            </div>
+
+                            <div class="stat-value">
+                                8
+                            </div>
+                        </div>
+
+                        <div class="stat-box">
+                            <div class="stat-label">
+                                Healthy APIs
+                            </div>
+
+                            <div class="stat-value stat-healthy">
+                                8
+                            </div>
+                        </div>
+
+                        <div class="stat-box">
+                            <div class="stat-label">
+                                Active Alerts
+                            </div>
+
+                            <div class="stat-value stat-alert">
+                                0
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="api-list">
+
+                        <div class="api-row">
+                            <span class="api-status online"></span>
+
+                            <span class="api-name">
+                                User API
+                            </span>
+
+                            <span class="api-time">
+                                124 ms
+                            </span>
+                        </div>
+
+                        <div class="api-row">
+                            <span class="api-status online"></span>
+
+                            <span class="api-name">
+                                Payment API
+                            </span>
+
+                            <span class="api-time">
+                                186 ms
+                            </span>
+                        </div>
+
+                        <div class="api-row">
+                            <span class="api-status online"></span>
+
+                            <span class="api-name">
+                                Product API
+                            </span>
+
+                            <span class="api-time">
+                                142 ms
+                            </span>
+                        </div>
+
+                        <div class="api-row">
+                            <span class="api-status online"></span>
+
+                            <span class="api-name">
+                                Notification API
+                            </span>
+
+                            <span class="api-time">
+                                118 ms
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             FEATURES
+        ========================== -->
+
+        <section class="section features" id="features">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <span class="section-label">
+                        Features
+                    </span>
+
+                    <h2>
+                        Complete API monitoring in one platform
+                    </h2>
+
+                    <p>
+                        APIWatch brings health monitoring, performance
+                        tracking, alerts and analysis together.
+                    </p>
+
+                </div>
+
+
+                <div class="feature-grid">
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">◉</div>
+
+                        <h3>
+                            API Health Monitoring
+                        </h3>
+
+                        <p>
+                            Automatically check your APIs and identify
+                            unavailable or unhealthy endpoints.
+                        </p>
+
+                    </div>
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">⚡</div>
+
+                        <h3>
+                            Performance Tracking
+                        </h3>
+
+                        <p>
+                            Record response times and monitor API
+                            performance over time.
+                        </p>
+
+                    </div>
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">!</div>
+
+                        <h3>
+                            Failure Alerts
+                        </h3>
+
+                        <p>
+                            Detect unexpected responses and API failures
+                            through automated monitoring.
+                        </p>
+
+                    </div>
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">↻</div>
+
+                        <h3>
+                            Recovery Tracking
+                        </h3>
+
+                        <p>
+                            Track when failed APIs recover and return
+                            to their expected operational state.
+                        </p>
+
+                    </div>
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">▥</div>
+
+                        <h3>
+                            History & Analytics
+                        </h3>
+
+                        <p>
+                            Review previous checks and understand API
+                            health and performance trends.
+                        </p>
+
+                    </div>
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">✦</div>
+
+                        <h3>
+                            AI Analysis
+                        </h3>
+
+                        <p>
+                            Use AI-assisted analysis to better understand
+                            API issues and monitoring results.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             HOW IT WORKS
+        ========================== -->
+
+        <section class="section how-section" id="how-it-works">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <span class="section-label">
+                        How It Works
+                    </span>
+
+                    <h2>
+                        Monitor your APIs in four simple steps
+                    </h2>
+
+                    <p>
+                        APIWatch automates the monitoring process
+                        while keeping the results easy to understand.
+                    </p>
+
+                </div>
+
+
+                <div class="steps">
+
+                    <div class="step">
+
+                        <div class="step-number">
+                            1
+                        </div>
+
+                        <h3>
+                            Add Your API
+                        </h3>
+
+                        <p>
+                            Configure the endpoint, method and expected
+                            response for your API.
+                        </p>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <div class="step-number">
+                            2
+                        </div>
+
+                        <h3>
+                            Start Monitoring
+                        </h3>
+
+                        <p>
+                            APIWatch automatically checks your API
+                            according to its monitoring interval.
+                        </p>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <div class="step-number">
+                            3
+                        </div>
+
+                        <h3>
+                            Detect Problems
+                        </h3>
+
+                        <p>
+                            Failed requests and unexpected responses
+                            are recorded and identified.
+                        </p>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <div class="step-number">
+                            4
+                        </div>
+
+                        <h3>
+                            Analyze Results
+                        </h3>
+
+                        <p>
+                            Review alerts, history, performance and
+                            AI-assisted analysis from the dashboard.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             WHY APIWATCH
+        ========================== -->
+
+        <section class="section benefits" id="benefits">
+
+            <div class="container benefit-grid">
+
+                <div class="benefit-content">
+
+                    <span class="section-label">
+                        Why APIWatch
+                    </span>
+
+                    <h2>
+                        Know when your APIs need attention.
+                    </h2>
+
+                    <p>
+                        APIWatch provides a centralized view of your
+                        API health, performance and monitoring activity.
+                    </p>
+
+
+                    <div class="benefit-list">
+
+                        <div class="benefit-item">
+                            <span class="check">✓</span>
+                            <span>
+                                Automated API health checks
+                            </span>
+                        </div>
+
+                        <div class="benefit-item">
+                            <span class="check">✓</span>
+                            <span>
+                                Configurable monitoring intervals
+                            </span>
+                        </div>
+
+                        <div class="benefit-item">
+                            <span class="check">✓</span>
+                            <span>
+                                Failure and recovery tracking
+                            </span>
+                        </div>
+
+                        <div class="benefit-item">
+                            <span class="check">✓</span>
+                            <span>
+                                Historical monitoring records
+                            </span>
+                        </div>
+
+                        <div class="benefit-item">
+                            <span class="check">✓</span>
+                            <span>
+                                Centralized API management
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RELIABILITY PANEL -->
+
+                <div class="benefit-panel">
+
+                    <span class="panel-label">
+                        System Status
+                    </span>
+
+                    <h3>
+                        Overall API Health
+                    </h3>
+
+
+                    <div class="metric">
+
+                        <div class="metric-top">
+                            <span>
+                                API Health
+                            </span>
+
+                            <span class="metric-value">
+                                94%
+                            </span>
+                        </div>
+
+                        <div class="metric-bar">
+                            <div class="metric-fill"></div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="metric">
+
+                        <div class="metric-top">
+                            <span>
+                                Performance
+                            </span>
+
+                            <span class="metric-value">
+                                87%
+                            </span>
+                        </div>
+
+                        <div class="metric-bar">
+                            <div class="metric-fill performance"></div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="metric">
+
+                        <div class="metric-top">
+                            <span>
+                                Reliability
+                            </span>
+
+                            <span class="metric-value">
+                                98%
+                            </span>
+                        </div>
+
+                        <div class="metric-bar">
+                            <div class="metric-fill reliability"></div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             CTA
+        ========================== -->
+
+        <section class="cta-section">
+
+            <div class="container">
+
+                <div class="cta-box">
+
+                    <h2>
+                        Start monitoring your APIs today.
+                    </h2>
+
+                    <p>
+                        Create your APIWatch account and get a clear
+                        view of your API health and performance.
+                    </p>
+
+                    <a href="/register" class="primary-btn">
+                        Get Started with APIWatch
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================
+         FOOTER
+    ========================== -->
+
+    <footer>
+
+        <div class="container footer-inner">
+
+            <div>
+                <div class="footer-logo">
+                    APIWatch
+                </div>
+
+                <div class="footer-text">
+                    API Health Monitoring & Performance Tracking
+                </div>
+            </div>
+
+
+            <div class="footer-links">
+
+                <a href="#features">
+                    Features
+                </a>
+
+                <a href="#how-it-works">
+                    How It Works
+                </a>
+
+                <a href="/login">
+                    Login
+                </a>
+
+                <a href="/register">
+                    Register
+                </a>
+
+            </div>
+
+
+            <div class="footer-text">
+                © 2026 APIWatch
+            </div>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>

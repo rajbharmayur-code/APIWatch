@@ -74,7 +74,7 @@ app.register_blueprint(ai_routes, url_prefix="/ai")
 # =========================================================
 @app.route("/")
 def home():
-    return redirect("/login")
+    return render_template("landing.html")
 
 # =========================================================
 # PROTECTED DASHBOARD
